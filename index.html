@@ -77,12 +77,7 @@
 
   <!-- Контейнер всплывающих уведомлений (Toast) -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
-  <div id="account-bar" class="fixed bottom-4 right-4 z-40 bg-cream-50/95 border border-cream-300 shadow-xl rounded-2xl p-3 text-xs flex flex-col gap-2 max-w-[ min(92vw, 260px)]">
-    <div class="flex items-center justify-between gap-3"><b id="account-status" class="text-forest-900">Гостевой режим</b><span id="wallet-balance" class="font-bold text-terracotta-600">0 ₽</span></div>
-    <div id="account-email" class="text-forest-700 truncate">Данные пока хранятся на этом устройстве</div>
-    <div class="flex gap-2 flex-wrap"><button id="account-auth-btn" onclick="openAuthModal()" class="px-3 py-1.5 rounded-lg bg-forest-800 text-white font-semibold">Войти / регистрация</button><button id="account-history-btn" onclick="toggleWalletHistory()" class="hidden px-3 py-1.5 rounded-lg bg-cream-200 text-forest-900 font-semibold">История</button><button id="account-topup-btn" onclick="startWalletTopup()" class="hidden px-3 py-1.5 rounded-lg bg-ochre-500 text-forest-900 font-semibold">Пополнить</button><button id="account-logout-btn" onclick="signOutUser()" class="hidden px-3 py-1.5 rounded-lg bg-cream-200 text-forest-900 font-semibold">Выйти</button></div>
-    <div id="wallet-history" class="hidden max-h-40 overflow-y-auto border-t border-cream-200 pt-2 space-y-1"></div>
-  </div>
+  
   <div id="auth-modal" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm items-center justify-center p-4">
     <div class="bg-cream-50 rounded-3xl max-w-md w-full p-6 border border-cream-300 shadow-2xl space-y-4">
       <div class="flex justify-between items-center"><h3 class="font-serif text-2xl font-bold text-forest-900">Аккаунт «Полная база»</h3><button onclick="closeAuthModal()" class="text-xl">✕</button></div>
@@ -172,6 +167,34 @@
       </nav>
     </div>
 
+   <!-- Личный кабинет в боковом меню -->
+<div id="account-bar" class="bg-cream-100 border border-cream-300 rounded-2xl p-4 text-xs flex flex-col gap-3">
+  <div class="flex items-center justify-between gap-3">
+    <b id="account-status" class="text-forest-900">Гостевой режим</b>
+    <span id="wallet-balance" class="font-bold text-terracotta-600">0 ₽</span>
+  </div>
+
+  <div id="account-email" class="text-forest-700 break-words">
+    Данные пока хранятся на этом устройстве
+  </div>
+
+  <div class="flex gap-2 flex-wrap">
+    <button id="account-auth-btn" onclick="openAuthModal()" class="px-3 py-2 rounded-lg bg-forest-800 text-white font-semibold">
+      Войти / регистрация
+    </button>
+    <button id="account-history-btn" onclick="toggleWalletHistory()" class="hidden px-3 py-2 rounded-lg bg-cream-200 text-forest-900 font-semibold">
+      История
+    </button>
+    <button id="account-topup-btn" onclick="startWalletTopup()" class="hidden px-3 py-2 rounded-lg bg-ochre-500 text-forest-900 font-semibold">
+      Пополнить
+    </button>
+    <button id="account-logout-btn" onclick="signOutUser()" class="hidden px-3 py-2 rounded-lg bg-cream-200 text-forest-900 font-semibold">
+      Выйти
+    </button>
+  </div>
+
+  <div id="wallet-history" class="hidden max-h-40 overflow-y-auto border-t border-cream-200 pt-2 space-y-1"></div>
+</div>
     <!-- Нижняя карточка тарифа и быстрого статуса -->
     <div class="space-y-3">
       <div onclick="openSubscriptionModal()" class="cursor-pointer bg-gradient-to-br from-forest-800 to-forest-900 text-cream-50 rounded-2xl p-4 border border-forest-700 shadow-sm hover:opacity-95 transition">
