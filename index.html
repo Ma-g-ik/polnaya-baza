@@ -1426,6 +1426,15 @@
     // 0. ИНИЦИАЛИЗАЦИЯ И ХРАНИЛИЩЕ ДАННЫХ (localStorage) + PRO-МОНЕТИЗАЦИЯ
     // =========================================================================
     const STORAGE_KEY = 'polnaya_baza_knitting_v2';
+    // Экранирование HTML-спецсимволов для безопасной вставки в innerHTML
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
     // Заполните значения из Supabase → Project Settings → API. Используйте только publishable/anon key.
     const SUPABASE_URL = 'https://tcysgtwuixljzwrvrhlc.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_mieQEl8wht48LQaavt2fdA_UQVahdEB';
