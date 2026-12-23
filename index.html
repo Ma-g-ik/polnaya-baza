@@ -3135,9 +3135,15 @@ function escapeHtml(value) {
           const metersLeft = Math.round((y.weight / 100) * y.meterage);
           totalGrams += Number(y.weight) || 0;
           totalMeters += metersLeft;
-          const imgHtml = y.photo
-            ? `<img src="${y.photo}" alt="${y.name}" class="w-16 h-16 rounded-2xl object-cover border border-cream-300 shrink-0" />`
-            : `<div class="w-16 h-16 rounded-2xl bg-cream-200 border border-cream-300 flex items-center justify-center text-2xl shrink-0">🧶</div>`;
+          // Разрешаем только data:image/... и https:// — защита от javascript: в src
+const safePhoto = (typeof y.photo === 'string' && (/^data:image\//i.test(y.photo) || /^https:\/\//i.test(y.photo)))
+  ? y.photo
+  : '';
+const imgHtml = safePhoto
+  ? `<img src="${escapeHtml(safePhoto)}" alt="${escapeHtml(y.name)}" class="w-16 h-16 rounded-2xl object-cover border border-cream-300 shrink-0" />`
+  : `<div class="w-16 h-16 rounded-2xl bg-cream-200 border border-cream-300 flex items-center justify-center text-2xl shrink-0">🧶</div>`;
+          
+        
 
           return `
             <div class="p-4 rounded-2xl bg-cream-100 border border-cream-300 flex flex-col justify-between gap-3">
