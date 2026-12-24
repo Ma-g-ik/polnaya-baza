@@ -2114,12 +2114,17 @@ function escapeHtml(value) {
       } else {
         isTimerRunning = true;
         if (btn) btn.innerHTML = '<span>⏸</span> Пауза';
-        timerInterval = setInterval(() => {
-          appState.workshop.timerSeconds += 1;
-          saveState();
-          updateWorkshopUI();
-          calculateCost();
-        }, 1000);
+        let timerTickCount = 0;
+timerInterval = setInterval(() => {
+  appState.workshop.timerSeconds += 1;
+  timerTickCount += 1;
+  // Сохраняем в localStorage/облако раз в 15 секунд, а не каждую секунду
+  if (timerTickCount % 15 === 0) {
+    saveState();
+  }
+  updateWorkshopUI();
+  calculateCost();
+}, 1000);
       }
     }
 
