@@ -1756,8 +1756,20 @@ function escapeHtml(value) {
       if (error) return authMessage(error.message,true);
       await refreshAccountData(); closeAuthModal(); showToast('Вы вошли в аккаунт', 'success');
     }
-    async function signOutUser() { if (supabaseClient) { await supabaseClient.auth.signOut(); currentUser=null; currentProfile=null; currentWalletBalance=0; renderAccountBar(); updateSubscriptionUI(); showToast('Вы вышли из аккаунта'); } }
-
+    async function signOutUser() {
+  if (!supabaseClient) return;
+  await supabaseClient.auth.signOut();
+  currentUser = null;
+  currentProfile = null;
+  currentWalletBalance = 0;
+  // Явно сбрасываем PRO-статус, даже если onAuthStateChange не сработал (офлайн/ошибка)
+  appState.subscription.tier = 'free';
+  appState.subscription.planName = 'Базовый (Free)';
+  saveState();
+  renderAccountBar();
+  updateSubscriptionUI();
+  showToast('Вы вышли из аккаунта');
+}
     function renderAccountBar() {
       const status=document.getElementById('account-status'), email=document.getElementById('account-email');
       status.textContent=currentUser ? (currentProfile?.is_admin?'Администратор':'Личный кабинет') : (SUPABASE_READY?'Гостевой режим':'Локальный режим');
