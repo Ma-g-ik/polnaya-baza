@@ -1533,18 +1533,32 @@ function escapeHtml(value) {
     // Не доверяем сохранённому в браузере признаку PRO: доступ подтверждается сервером.
     appState.subscription.tier = 'free'; appState.subscription.planName = 'Базовый (Free)';
 
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); }
-      catch (e) { console.warn('Не удалось сохранить состояние в localStorage', e); }
-      if (cloudSyncReady && supabaseClient && currentUser) {
-        clearTimeout(cloudSaveTimer);
-        cloudSaveTimer = setTimeout(async () => {
-          const payload = { workshop: appState.workshop, stash: appState.stash, projects: appState.projects };
-          const { error } = await supabaseClient.from('user_app_data').upsert({ user_id: currentUser.id, data: payload, updated_at: new Date().toISOString() });
-          if (error) console.warn('Не удалось синхронизировать данные в облако:', error.message);
-        }, 700);
-      }
+   function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  } catch (e) {
+    console.warn('Не удалось сохранить состояние в localStorage', e);
+    if (e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014)) {
+      showToast('Хранилище браузера переполнено. Удалите фото пряжи или старые проекты.', 'error');
+    } else {
+      showToast('Не удалось сохранить данные локально.', 'error');
     }
+  }
+  if (cloudSyncReady && supabaseClient && currentUser) {
+    clearTimeout(cloudSaveTimer);
+    cloudSaveTimer = setTimeout(async () => {
+      if (!currentUser) return; // защита от race при signOut
+      const payload = { workshop: appState.workshop, stash: appState.stash, projects: appState.projects };
+      const { error } = await supabaseClient
+        .from('user_app_data')
+        .upsert({ user_id: currentUser.id, data: payload, updated_at: new Date().toISOString() });
+      if (error) {
+        console.warn('Не удалось синхронизировать данные в облако:', error.message);
+        showToast('Не удалось синхронизировать данные с облаком. Проверьте интернет.', 'error');
+      }
+    }, 700);
+  }
+}
 
     // Всплывающие уведомления
     function showToast(message, type = 'info') {
