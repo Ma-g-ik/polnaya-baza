@@ -3247,7 +3247,7 @@ const imgHtml = safePhoto
       const workshopSel = document.getElementById('workshop-project-select');
       if (workshopSel) {
         workshopSel.innerHTML = appState.projects.map(p =>
-          `<option value="${p.id}" ${p.id === appState.workshop.activeProjectId ? 'selected' : ''}>${p.title}</option>`
+          `<option value="${Number (p.id)}" ${p.id === appState.workshop.activeProjectId ? 'selected' : ''}>${escapeHtml (p.title)}</option>`
         ).join('') || `<option value="0">Свободный проект</option>`;
       }
 
