@@ -2107,10 +2107,13 @@ function escapeHtml(value) {
     // Таймер проекта и расчет себестоимости
     function toggleTimer() {
       const btn = document.getElementById('timer-start-btn');
-      if (isTimerRunning) {
-        clearInterval(timerInterval);
-        isTimerRunning = false;
-        if (btn) btn.innerHTML = '<span>▶</span> Продолжить таймер';
+     if (isTimerRunning) {
+  clearInterval(timerInterval);
+  isTimerRunning = false;
+  timerTickCount = 0;
+  saveState(); // принудительное сохранение при паузе
+  if (btn) btn.innerHTML = '<span>▶</span> Продолжить таймер';
+}
       } else {
         isTimerRunning = true;
         if (btn) btn.innerHTML = '<span>⏸</span> Пауза';
