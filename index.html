@@ -1665,7 +1665,7 @@ function escapeHtml(value) {
       const lblGrid = document.getElementById('lbl-free-grid');
       const lblColors = document.getElementById('lbl-free-colors');
       if (lblMonth) lblMonth.textContent = sub.priceMonth;
-      if (lblYear) lblYear.textContent = Number(sub.priceYear || 3490).toLocaleString('ru-RU');
+      if (lblYear) lblYear.textContent = Number(sub.priceYear || 2490).toLocaleString('ru-RU');
       if (lblLife) lblLife.textContent = Number(sub.priceLifetime).toLocaleString('ru-RU');
       if (lblGrid) lblGrid.textContent = `${sub.freeMaxGrid}×${sub.freeMaxGrid}`;
       if (lblColors) lblColors.textContent = sub.freeMaxColors;
