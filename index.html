@@ -3294,7 +3294,7 @@ const imgHtml = safePhoto
                 <button onclick="deleteProject(${p.id})" class="text-xs text-forest-700/50 hover:text-red-600">✕</button>
               </div>
             </div>
-            ${p.notes ? `<p class="text-xs text-forest-800 bg-cream-50 p-2.5 rounded-xl border border-cream-200">${p.notes}</p>` : ''}
+            ${p.notes ? `<p class="text-xs text-forest-800 bg-cream-50 p-2.5 rounded-xl border border-cream-200">${escapeHtml(p.notes)}</p>` : ''}
           </div>
         `;
       }).join('');
