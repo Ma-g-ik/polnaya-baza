@@ -3254,8 +3254,8 @@ const imgHtml = safePhoto
       const pmYarnSel = document.getElementById('pm-yarn');
       if (pmYarnSel) {
         pmYarnSel.innerHTML = appState.stash.map(y =>
-          `<option value="${y.id}">${y.name} (${y.weight} г)</option>`
-        ).join('') || `<option value="0">Без привязки к складу</option>`;
+  `<option value="${Number(y.id)}">${escapeHtml(y.name)} (${Number(y.weight) || 0} г)</option>`
+).join('') || `<option value="0">Без привязки к складу</option>`;
       }
 
       const jmpYarnSel = document.getElementById('jmp-yarn-select');
