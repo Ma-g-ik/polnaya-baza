@@ -1716,9 +1716,10 @@ function escapeHtml(value) {
     async function savePaywallSettings() {
       if (!supabaseClient || !currentProfile?.is_admin) { showToast('Настройки доступны только авторизованному администратору', 'error'); return; }
       const plans = [
-        { code: 'month', price: Math.max(1, Number(document.getElementById('cfg-price-month').value) || 390) },
-        { code: 'year', price: Math.max(1, Number(document.getElementById('cfg-price-year').value) || 3490) },
-        { code: 'lifetime', price: Math.max(1, Number(document.getElementById('cfg-price-lifetime').value) || 2490) }
+  { code: 'month', price: Math.max(1, Number(document.getElementById('cfg-price-month').value) || 390) },
+  { code: 'year', price: Math.max(1, Number(document.getElementById('cfg-price-year').value) || 2490) },
+  { code: 'lifetime', price: Math.max(1, Number(document.getElementById('cfg-price-lifetime').value) || 3490) }
+];
       ];
       try {
         for (const plan of plans) {
