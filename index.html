@@ -3281,7 +3281,7 @@ const imgHtml = safePhoto
 
       list.innerHTML = appState.projects.map(p => {
         const yarn = appState.stash.find(y => y.id === p.yarnId);
-        const yarnName = yarn ? `${yarn.name} (${yarn.color})` : 'Пряжа не указана';
+        const yarnName = yarn ? `${yarn.name} (${yarn.color})` : 'Пряжа не указана'; // остаётся строкой, экранируем при вставке
         return `
           <div class="p-4 rounded-2xl bg-cream-100 border border-cream-300 space-y-2">
             <div class="flex items-start justify-between gap-2">
