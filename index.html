@@ -1831,7 +1831,13 @@ function escapeHtml(value) {
     }
 
     async function initSupabase() {
-      if (!SUPABASE_READY || !window.supabase?.createClient) { renderAccountBar(); return; }
+  if (!SUPABASE_READY || !window.supabase?.createClient) {
+    renderAccountBar();
+    updateSubscriptionUI(); // обновить UI тарифов даже без Supabase
+    return;
+  }
+  ...
+}
       supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
       const {data:{session}}=await supabaseClient.auth.getSession();
       currentUser=session?.user || null; if(currentUser) await refreshAccountData(); else renderAccountBar();
