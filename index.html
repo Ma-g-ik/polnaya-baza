@@ -1734,7 +1734,7 @@ function escapeHtml(value) {
   { code: 'year', price: Math.max(1, Number(document.getElementById('cfg-price-year').value) || 2490) },
   { code: 'lifetime', price: Math.max(1, Number(document.getElementById('cfg-price-lifetime').value) || 3490) }
 ];
-      ];
+      
       try {
         for (const plan of plans) {
           const { error } = await supabaseClient.rpc('admin_set_plan_price', { p_plan_code: plan.code, p_price_kopecks: Math.round(plan.price * 100) });
