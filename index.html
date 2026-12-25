@@ -3688,6 +3688,7 @@ const imgHtml = safePhoto
       const silhouette = document.getElementById('jmp-silhouette')?.value || 'loose';
       const bodyLenType = document.getElementById('jmp-body-len')?.value || 'hip';
       const sleeveLenType = document.getElementById('jmp-sleeve-len')?.value || 'long';
+      const neckType = document.getElementById('jmp-neck-type')?.value || 'round';
 
       const height = Math.max(120, parseFloat(document.getElementById('jmp-height')?.value) || 168);
       const bust = Math.max(60, parseFloat(document.getElementById('jmp-bust')?.value) || 92);
@@ -3791,6 +3792,7 @@ const imgHtml = safePhoto
         silhouette,
         bodyLenType,
         sleeveLenType,
+        neckType,
         halfBodyCm,
         totalLenCm,
         sleeveLenCm,
@@ -3808,6 +3810,7 @@ const imgHtml = safePhoto
         silhouette,
         bodyLenType,
         sleeveLenType,
+        neckType,
         neckCm,
         neckSts,
         bodyTotalSts,
