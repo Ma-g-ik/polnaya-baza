@@ -627,7 +627,7 @@
 
           <!-- Полноэкранная схема ростка и погона -->
           <div id="jmp-detail-diagram" class="hidden fixed inset-0 z-[100] bg-black/80 p-2 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="jmp-detail-title" onclick="if(event.target===this) closeJumperDetailDiagram()">
-            <div class="w-full h-full max-w-6xl mx-auto bg-cream-50 rounded-2xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+            <div class="w-full h-full max-w-none w-full mx-auto bg-cream-50 rounded-2xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
               <div class="flex items-center justify-between gap-3 p-4 sm:px-6 border-b border-cream-300">
                 <div>
                   <h3 id="jmp-detail-title" class="font-serif text-lg sm:text-2xl font-bold text-forest-900">Схема ростка и формирования погона</h3>
@@ -3917,7 +3917,7 @@ const imgHtml = safePhoto
       const bodyShape=d.sleeveType==='raglan'
         ? '<path d="M '+(bodyX+bodyW*.35)+' 55 L '+bodyX+' 85 L '+bodyX+' '+(shoulderY+bodyH)+' L '+(bodyX+bodyW)+' '+(shoulderY+bodyH)+' L '+(bodyX+bodyW)+' 85 L '+(bodyX+bodyW*.65)+' 55 Q 120 76 '+(bodyX+bodyW*.35)+' 55 Z"'
         : '<rect x="'+bodyX+'" y="'+shoulderY+'" width="'+bodyW+'" height="'+bodyH+'" rx="4"';
-      const bodySvg='<svg viewBox="0 0 240 340" class="w-full max-h-64" role="img" aria-label="Размерная схема корпуса джемпера"><rect x="1" y="1" width="238" height="338" rx="14" fill="#fff" stroke="#E8DDCE"/>'+bodyShape+' fill="#E8EFE8" stroke="#315B48" stroke-width="2"/>'+(raglan?'<path d="M '+(bodyX+bodyW*.35)+' 55 L '+bodyX+' 85 M '+(bodyX+bodyW*.65)+' 55 L '+(bodyX+bodyW)+' 85" stroke="#C4623E" stroke-width="3" stroke-dasharray="5 3"/>':'')+'<line x1="'+bodyX+'" y1="'+(shoulderY+bodyH+14)+'" x2="'+(bodyX+bodyW)+'" y2="'+(shoulderY+bodyH+14)+'" stroke="#C4623E" stroke-width="1.5"/><path d="M '+bodyX+' '+(shoulderY+bodyH+9)+'v10 M '+(bodyX+bodyW)+' '+(shoulderY+bodyH+9)+'v10" stroke="#C4623E" stroke-width="1.5"/><text x="120" y="'+(shoulderY+bodyH+29)+'" text-anchor="middle" fill="#853B20" font-size="10" font-weight="bold">'+safe(d.halfBodyCm)+' см · ширина полотна</text><text x="120" y="25" text-anchor="middle" fill="#22362D" font-size="12" font-weight="bold">'+(d.sleeveType==='raglan'?'КОРПУС · РЕГЛАН':d.sleeveType==='epaulette'?'КОРПУС · ПОГОН':'ПЕРЕД / СПИНКА')+'</text><text x="120" y="'+(shoulderY+bodyH/2)+'" text-anchor="middle" fill="#22362D" font-size="11" font-weight="bold">'+safe(d.halfBodySts)+' п. на половину</text><text x="120" y="'+(shoulderY+bodyH/2+16)+'" text-anchor="middle" fill="#315B48" font-size="10">'+safe(d.totalBodyRows)+' р. · '+safe(d.totalLenCm)+' см</text></svg>';
+      const bodySvg='<svg viewBox="0 0 240 340" class="w-full max-h-64" role="img" aria-label="Размерная схема корпуса джемпера"><rect x="1" y="1" width="238" height="338" rx="14" fill="#fff" stroke="#E8DDCE"/>'+bodyShape+' fill="#E8EFE8" stroke="#315B48" stroke-width="2"/>'+(raglan?'<path d="M '+(bodyX+bodyW*.35)+' 55 L '+bodyX+' 85 M '+(bodyX+bodyW*.65)+' 55 L '+(bodyX+bodyW)+' 85" stroke="#C4623E" stroke-width="3" stroke-dasharray="5 3"/>':'')+'<line x1="'+bodyX+'" y1="'+(shoulderY+bodyH+14)+'" x2="'+(bodyX+bodyW)+'" y2="'+(shoulderY+bodyH+14)+'" stroke="#C4623E" stroke-width="1.5"/><path d="M '+bodyX+' '+(shoulderY+bodyH+9)+'v10 M '+(bodyX+bodyW)+' '+(shoulderY+bodyH+9)+'v10" stroke="#C4623E" stroke-width="1.5"/><text x="120" y="'+(shoulderY+bodyH+29)+'" text-anchor="middle" fill="#853B20" font-size="10" font-weight="bold">'+safe(d.halfBodyCm)+' см · ширина полотна</text><text x="120" y="25" text-anchor="middle" fill="#22362D" font-size="12" font-weight="bold">'+(d.sleeveType==='raglan'?'КОРПУС · РЕГЛАН ПО КРУГУ':d.sleeveType==='epaulette'?'КОРПУС · РЕГЛАН-ПОГОН':'ПЕРЕД / СПИНКА')+'</text><text x="120" y="'+(shoulderY+bodyH/2)+'" text-anchor="middle" fill="#22362D" font-size="11" font-weight="bold">'+safe(d.halfBodySts)+' п. на половину</text><text x="120" y="'+(shoulderY+bodyH/2+16)+'" text-anchor="middle" fill="#315B48" font-size="10">'+safe(d.totalBodyRows)+' р. · '+safe(d.totalLenCm)+' см</text></svg>';
       const sleeveSvg='<svg viewBox="0 0 240 340" class="w-full max-h-64" role="img" aria-label="Размерная схема рукава"><rect x="1" y="1" width="238" height="338" rx="14" fill="#fff" stroke="#E8DDCE"/><path d="M '+(120-sleeveTop/2)+' 65 L '+(120-sleeveBottom/2)+' '+(65+sleeveH)+' L '+(120+sleeveBottom/2)+' '+(65+sleeveH)+' L '+(120+sleeveTop/2)+' 65 Z" fill="#F5E9DA" stroke="#315B48" stroke-width="2"/><line x1="'+(120-sleeveTop/2)+'" y1="52" x2="'+(120+sleeveTop/2)+'" y2="52" stroke="#C4623E" stroke-width="1.5"/><text x="120" y="37" text-anchor="middle" fill="#853B20" font-size="10" font-weight="bold">Верх '+safe(d.upperArmCm)+' см</text><line x1="'+(120-sleeveBottom/2)+'" y1="'+(65+sleeveH+12)+'" x2="'+(120+sleeveBottom/2)+'" y2="'+(65+sleeveH+12)+'" stroke="#C4623E" stroke-width="1.5"/><text x="120" y="'+(65+sleeveH+27)+'" text-anchor="middle" fill="#853B20" font-size="10" font-weight="bold">Манжета '+safe(d.cuffCm)+' см</text><text x="120" y="25" text-anchor="middle" fill="#22362D" font-size="12" font-weight="bold">РУКАВ</text><text x="120" y="'+(65+sleeveH*.5)+'" text-anchor="middle" fill="#22362D" font-size="11" font-weight="bold">'+safe(d.upperArmSts)+' → '+safe(d.cuffSts)+' п.</text><text x="120" y="'+(65+sleeveH*.5+16)+'" text-anchor="middle" fill="#315B48" font-size="10">'+safe(d.sleeveRows)+' р. · '+safe(d.sleeveLenCm)+' см</text></svg>';
       const rows='<div class="grid grid-cols-2 gap-2 text-xs"><div class="rounded-xl bg-white p-3"><div class="text-forest-700">Горловина</div><b class="text-base text-forest-900">'+safe(d.neckCm)+' см</b></div><div class="rounded-xl bg-white p-3"><div class="text-forest-700">Глубина кокетки / проймы</div><b class="text-base text-forest-900">'+safe(d.yokeDepthCm)+' см</b></div><div class="rounded-xl bg-white p-3"><div class="text-forest-700">Плотность</div><b class="text-base text-forest-900">'+safe(d.gSts10)+' п. × '+safe(d.gRows10)+' р.</b><div class="text-forest-700">на 10 × 10 см</div></div><div class="rounded-xl bg-white p-3"><div class="text-forest-700">Корпус</div><b class="text-base text-forest-900">'+safe(d.halfBodySts)+' п. на половину</b></div></div>';
       host.innerHTML='<article class="rounded-2xl border border-cream-300 bg-white p-3"><h5 class="text-sm font-bold text-forest-900 mb-2">Корпус · контрольные размеры</h5>'+bodySvg+'</article><article class="rounded-2xl border border-cream-300 bg-white p-3"><h5 class="text-sm font-bold text-forest-900 mb-2">Рукав · сужение к манжете</h5>'+sleeveSvg+'</article><div class="md:col-span-2">'+rows+'</div>';
@@ -3942,11 +3942,48 @@ const imgHtml = safePhoto
       const host = document.getElementById('jmp-detail-diagram-content');
       if (!modal || !host || !m) return;
       const type = m.sleeveType;
-      const names = { raglan: 'Реглан сверху вниз', dropped: 'Спущенное плечо', setin: 'Вшивной рукав' };
+      const names = { raglan: 'Реглан сверху вниз · вязание по кругу', epaulette: 'Реглан-погон · поворотные ряды и круговая кокетка', dropped: 'Спущенное плечо', setin: 'Вшивной рукав' };
       const g = m.stsPerCm, rg = m.rowsPerCm;
       const round = n => Math.round(n * 10) / 10;
       let metrics = [], steps = [], notes = [], drawing = '';
-      if (type === 'raglan') {
+      if (type === 'epaulette') {
+        const yokeRows=Math.max(1,Math.round(m.yokeDepthCm*rg));
+        const shortRows=Math.max(4,m.shortRowsCount||Math.round(m.backNeckRaiseCm*rg/2)*2);
+        const turnCount=Math.max(2,m.turnPoints||Math.round(shortRows/2));
+        const shoulderRows=Math.max(4,Math.round(m.shoulder*rg));
+        const shoulderSts=Math.max(4,Math.round(m.shoulder*g));
+        const neckHalf=Math.max(4,Math.round(m.neckSts/4));
+        const bodyTarget=m.bodyTotalSts;
+        const turnPoints=Array.from({length:turnCount},(_,i)=>({
+          n:i+1,row:Math.max(1,Math.round((i+1)*shortRows/(turnCount+1))),
+          side:i%2===0?'слева от центра спинки':'справа от центра спинки',
+          offset:Math.max(2,Math.round((i+1)*neckHalf/(turnCount+1)))
+        }));
+        const turnSvg=turnPoints.map((p,i)=>{
+          const x=i%2===0?475:925, y=210+p.row*13;
+          return '<circle cx="'+x+'" cy="'+y+'" r="17" fill="#C4623E" stroke="#fff" stroke-width="3"/><text x="'+x+'" y="'+(y+6)+'" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">'+p.n+'</text>';
+        }).join('');
+        const incEvery=Math.max(2,Math.round(shoulderRows/Math.max(1,shoulderSts/2)));
+        const incMarks=Array.from({length:Math.min(14,Math.max(2,Math.floor(shoulderRows/2)))},(_,i)=>{
+          const y=275+i* Math.min(20,Math.max(8,shoulderRows/2));
+          return '<path d="M 300 '+y+' l -10 -12 m 10 12 l 10 -12 M 1100 '+y+' l -10 -12 m 10 12 l 10 -12" stroke="#27734F" stroke-width="4" fill="none"/>';
+        }).join('');
+        metrics=[['Горловина',m.neckSts+' п.'],['Росток',m.backNeckRaiseCm+' см · '+shortRows+' укороченных р.'],['Точки разворота',turnCount+' поочерёдно'],['Длина плечевого погона',m.shoulder+' см · около '+shoulderRows+' р.'],['Ширина плечевой зоны',shoulderSts+' п. по плотности'],['Глубина кокетки',round(m.yokeDepthCm)+' см · '+yokeRows+' р.'],['Цель корпуса после соединения',bodyTarget+' п.']];
+        steps=[
+          'Наберите '+m.neckSts+' п. и начните поворотными рядами от середины спинки. Маркер начала ряда оставьте по центру спинки; перед пока не замыкайте в круг.',
+          'Росток: выполните '+shortRows+' укороченных рядов. Развороты чередуйте слева и справа от центра спинки: '+turnPoints.map(p=>'№'+p.n+' — '+p.row+'-й укороченный ряд, '+p.side+', ориентир '+p.offset+' п. от центра').join('; ')+'. Разворот закрывайте немецким способом (двойная петля) либо обвитием.',
+          'Плечевые погоны вяжите поворотными рядами от горловины к проймам. На каждом лицевом ряду прибавляйте по 1 п. у внешней кромки каждого погона (симметрично слева и справа); всего +2 п. за такой ряд. Распределите прибавки на '+shoulderRows+' рядов, проверяя ширину плеча по мерке.',
+          'Когда длина погона достигнет примерно '+m.shoulder+' см, наберите петли по его внешнему краю для рукава/верхней части проймы. Продолжайте формировать верх рукава и кокетку поворотными рядами; затем соедините перед, спинку и рукава в круг.',
+          'После соединения в круг вяжите кокетку до глубины '+round(m.yokeDepthCm)+' см (около '+yokeRows+' рядов). Проверьте, чтобы общее число петель корпуса после отделения рукавов и подрезов совпало с целевыми '+bodyTarget+' п.; подрезы рассчитывайте по фактической ширине рукава, не по условному шаблону.'
+        ];
+        notes=[
+          'Погон — это плечевой участок, который формируется поворотными рядами; сам корпус после соединения продолжается по кругу. Это не классический реглан: здесь нет четырёх регланных линий и автоматической прибавки +8 п. за круг.',
+          'Росток удлиняет спинку. Точки разворота в списке — расчётное распределение по рядам и петлям горловины; окончательное положение зависит от фактического распределения петель переда/спинки и примерки.',
+          'Прибавки погона выполняются у двух внешних кромок. Схема показывает принцип и частоту, а не утверждает, что ширина погона равна длине плеча: проверьте сантиметры по образцу.',
+          'Для точного расчёта рукавной части нужны отдельные мерки ширины плечевого погона, обхвата плеча/бицепса и глубины проймы. Текущая форма хранит не все эти мерки, поэтому число петель рукава и подрезов здесь не выдумывается.'
+        ];
+        drawing='<rect x="390" y="95" width="620" height="530" rx="90" fill="#F7F2E9" stroke="#22362D" stroke-width="5"/><path d="M390 205 Q700 300 1010 205" fill="none" stroke="#C4623E" stroke-width="7" stroke-dasharray="12 8"/><path d="M390 205 L250 150 L170 590 M1010 205 L1150 150 L1230 590" fill="none" stroke="#22362D" stroke-width="5"/><path d="M390 205 L250 150 L330 310 M1010 205 L1150 150 L1070 310" fill="#E4D5C2" stroke="#27734F" stroke-width="5"/><path d="M470 250 L930 250" stroke="#C4623E" stroke-width="4" stroke-dasharray="9 7"/><text x="700" y="145" text-anchor="middle" fill="#22362D" font-size="26" font-weight="700">ГОРЛОВИНА · '+m.neckSts+' п.</text><text x="700" y="340" text-anchor="middle" fill="#22362D" font-size="30" font-weight="700">СПИНКА</text><text x="700" y="385" text-anchor="middle" fill="#C4623E" font-size="22">росток · '+shortRows+' укороченных рядов</text><text x="280" y="390" text-anchor="middle" fill="#27734F" font-size="22" font-weight="700">ЛЕВЫЙ ПОГОН</text><text x="1120" y="390" text-anchor="middle" fill="#27734F" font-size="22" font-weight="700">ПРАВЫЙ ПОГОН</text><text x="280" y="425" text-anchor="middle" fill="#22362D" font-size="18">прибавки у кромки</text><text x="1120" y="425" text-anchor="middle" fill="#22362D" font-size="18">прибавки у кромки</text>'+turnSvg+incMarks+'<text x="700" y="575" text-anchor="middle" fill="#22362D" font-size="22" font-weight="700">Далее соединить детали и вязать кокетку по кругу</text>';
+      } else if (type === 'raglan') {
         const p=getJumperRaglanPlan(m), interval=p.increaseRounds?Math.max(2,Math.floor(p.yokeRows/p.increaseRounds/2)*2):0;
         metrics=[['Горловина',m.neckSts+' п.'],['Спинка / перед в начале',p.backStart+' / '+p.frontStart+' п.'],['Каждый рукав в начале',p.sleeveStart+' п.'],['Круги прибавок',p.increaseRounds],['Прибавка за круг','+8 п. всего'],['Глубина кокетки',round(m.yokeDepthCm)+' см · '+p.yokeRows+' р.'],['Тело после подрезов',p.bodyAtSplit+' п.'],['Цель по обхвату тела',p.bodyTarget+' п.']];
         steps=['Наберите '+m.neckSts+' п. и распределите: спинка '+p.backStart+' п.; перед '+p.frontStart+' п.; каждый рукав '+p.sleeveStart+' п.; 4 регланные линии по '+p.lineSts+' п.','Росток: '+m.shortRowsCount+' укороченных рядов на высоту около '+round(m.backNeckRaiseCm)+' см. Развороты выполняйте попеременно с двух сторон.','Регланные прибавки: до и после каждой из 4 линий прибавляйте по 1 п. Это +8 п. за круг: +4 п. на перед и спинку вместе и +2 п. на каждый рукав. Нужно '+p.increaseRounds+' кругов; ориентир интервала — '+interval+' р.','После прибавок каждый рукав будет иметь '+p.sleeveAtSplit+' п., перед и спинка вместе — '+p.bodyBeforeUnderarm+' п. Перенесите рукава на нить, наберите по '+p.underarmEach+' п. подреза. На теле получится '+p.bodyAtSplit+' п.; целевое значение — '+p.bodyTarget+' п.'];
@@ -3977,7 +4014,7 @@ const imgHtml = safePhoto
       const modal = document.getElementById('jmp-detail-diagram');
       const host = document.getElementById('jmp-detail-diagram-content');
       const sleeveType = document.getElementById('jmp-sleeve-type')?.value || 'raglan';
-      if (sleeveType !== 'epaulette' && lastJumperCalculation) { openJumperConstructionDiagram(lastJumperCalculation); return; }
+      if (lastJumperCalculation) { openJumperConstructionDiagram(lastJumperCalculation); return; }
       const stsPerCm = Math.max(0.5, (parseFloat(document.getElementById('jmp-g-sts')?.value) || 21) / 10);
       const rowsPerCm = Math.max(0.5, (parseFloat(document.getElementById('jmp-g-rows')?.value) || 28) / 10);
       const bust = Math.max(60, parseFloat(document.getElementById('jmp-bust')?.value) || 92);
