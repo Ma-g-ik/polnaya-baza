@@ -4111,47 +4111,33 @@ const imgHtml = safePhoto
       'Проверяйте симметрию правой и левой стороны после каждого второго ряда.'
     ];
 
-    // SVG: круговая схема реглан-погона с точками разворота
-    const turnPoints = [];
-    for (let i = 1; i <= turnCount; i++) {
-      turnPoints.push({
-        x: 600 - 160 + (320 * (i / (turnCount + 1))),
-        y: 250 - (i * 12),
-        n: i,
-        side: i % 2 === 1 ? 'Л' : 'П'
-      });
-    }
-    const tpSvg = turnPoints.map(p => `
-      <g>
-        <circle cx="${p.x}" cy="${p.y}" r="14" fill="#E0A458" stroke="#fff" stroke-width="3"/>
-        <text x="${p.x}" y="${p.y + 5}" text-anchor="middle" fill="#17251E" font-size="12" font-weight="bold">${p.n}</text>
-        <text x="${p.x}" y="${p.y + 28}" text-anchor="middle" fill="#22362D" font-size="11">${p.side}</text>
-      </g>
-    `).join('');
-
-    const incMarks = Array.from({ length: Math.min(raises, 10) }, (_, i) => {
-      const x = 420 + i * 20;
-      return `<path d="M ${x} 280 l -7 -11 m 7 11 l 7 -11 M ${x} 280 l 0 -20" stroke="#27734F" stroke-width="2.5" fill="none"/>`;
-    }).join('');
-
+    // SVG-схема реглана-погона по образцу: горловина в центре,
+    // погоны по бокам, прибавки вдоль погонов и формирование рукавов.
     drawing = `
-      <rect x="390" y="95" width="420" height="510" rx="150" fill="#F7F2E9" stroke="#22362D" stroke-width="5"/>
-      <path d="M390 205 L180 95 L90 570 M810 205 L1020 95 L1110 570 M390 495 L180 605 M810 495 L1020 605" fill="none" stroke="#22362D" stroke-width="5"/>
-      <rect x="390" y="180" width="80" height="20" rx="4" fill="#C4623E" opacity="0.3" stroke="#C4623E" stroke-width="2"/>
-      <rect x="730" y="180" width="80" height="20" rx="4" fill="#C4623E" opacity="0.3" stroke="#C4623E" stroke-width="2"/>
-      <path d="M420 220 Q600 160 780 220" fill="none" stroke="#E0A458" stroke-width="3" stroke-dasharray="6 4"/>
-      ${tpSvg}
-      ${incMarks}
-      <text x="600" y="145" text-anchor="middle" fill="#22362D" font-size="25" font-weight="700">ГОРЛОВИНА · ${m.neckSts} п.</text>
-      <text x="430" y="195" text-anchor="middle" fill="#853B20" font-size="14" font-weight="700">ПОГОН</text>
-      <text x="770" y="195" text-anchor="middle" fill="#853B20" font-size="14" font-weight="700">ПОГОН</text>
-      <text x="600" y="380" text-anchor="middle" fill="#22362D" font-size="28" font-weight="700">СПИНКА</text>
-      <text x="600" y="420" text-anchor="middle" fill="#27734F" font-size="20">↑ прибавки по краям погона</text>
-      <text x="125" y="340" text-anchor="middle" fill="#C4623E" font-size="22">РУКАВ</text>
-      <text x="1075" y="340" text-anchor="middle" fill="#C4623E" font-size="22">РУКАВ</text>
-      <text x="600" y="555" text-anchor="middle" fill="#22362D" font-size="20">ПЕРЕД</text>
-      <text x="600" y="610" text-anchor="middle" fill="#E0A458" font-size="20" font-weight="700">● Точки разворота ростка (${turnCount} × 2)</text>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M440 300 L320 300 L235 215 L170 90 M440 400 L320 400 L235 485 L170 610 M760 300 L880 300 L965 215 L1030 90 M760 400 L880 400 L965 485 L1030 610" stroke="#22362D" stroke-width="4"/>
+        <path d="M430 290 L310 290 L225 205 L158 80 M430 410 L310 410 L225 495 L158 620 M770 290 L890 290 L975 205 L1042 80 M770 410 L890 410 L975 495 L1042 620" stroke="#22362D" stroke-width="2.5" stroke-dasharray="11 9"/>
+        <path d="M450 310 L325 310 L240 225 L180 105 M450 390 L325 390 L240 475 L180 595 M750 310 L875 310 L960 225 L1020 105 M750 390 L875 390 L960 475 L1020 595" stroke="#27734F" stroke-width="2.5" stroke-dasharray="3 9"/>
+        <path d="M440 310 H300 M440 390 H300 M760 310 H900 M760 390 H900" stroke="#C4623E" stroke-width="2"/>
+        <ellipse cx="600" cy="350" rx="160" ry="90" fill="#fff" stroke="#202820" stroke-width="4"/>
+      </g>
+      <g fill="#202820" font-size="23" font-weight="700" text-anchor="middle">
+        <text x="600" y="215">СПИНКА</text><text x="600" y="490">ПЕРЕД</text>
+        <text x="370" y="355">ПОГОН</text><text x="830" y="355">ПОГОН</text>
+      </g>
+      <g fill="#27734F" font-size="17" font-weight="600" text-anchor="middle">
+        <text x="365" y="270">Прибавки от погона</text><text x="835" y="270">Прибавки от погона</text>
+        <text x="90" y="115">Прибавки</text><text x="90" y="145">тушки</text><text x="90" y="175">и рукава</text>
+        <text x="1110" y="115">Прибавки</text><text x="1110" y="145">тушки</text><text x="1110" y="175">и рукава</text>
+        <text x="90" y="535">Прибавки</text><text x="90" y="565">тушки</text><text x="90" y="595">и рукава</text>
+        <text x="1110" y="535">Прибавки</text><text x="1110" y="565">тушки</text><text x="1110" y="595">и рукава</text>
+      </g>
+      <g fill="#853B35" font-size="18" font-weight="700" text-anchor="middle">
+        <text x="215" y="355">Прибавки рукава</text><text x="985" y="355">Прибавки рукава</text>
+      </g>
+      <g fill="#64748b" font-size="14" text-anchor="middle"><text x="600" y="675">Схема конструкции реглана-погона · вид сверху</text></g>
     `;
+
   } else if (type === 'dropped') {
     const armRows = Math.round(m.yokeDepthCm * rg), dec = Math.max(0, Math.floor((m.upperArmSts - m.cuffSts) / 2));
     const sleeveRows = Math.round(m.sleeveLenCm * rg), interval = dec ? Math.max(2, Math.floor(sleeveRows / dec / 2) * 2) : 0;
