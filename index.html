@@ -621,15 +621,6 @@
             </div>
           </div>
 
-          <section class="rounded-3xl border border-cream-300 bg-cream-100 p-4 sm:p-5 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div><div class="text-[11px] uppercase tracking-wider font-bold text-terracotta-600">Визуальная карта модели</div><h4 class="font-serif text-xl font-bold text-forest-900">Размеры деталей и вязальные ориентиры</h4></div>
-              <span class="text-[11px] rounded-full bg-white px-3 py-1 text-forest-700">Обновляется по вашим меркам</span>
-            </div>
-            <div id="jmp-pattern-sheet" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-            <p class="text-[11px] text-forest-700">Схемы показывают контрольные размеры и расчётные петли. Для реглана и погона это карта конструкции, а не выкройка отдельных сшиваемых деталей. Перед вязанием проверьте плотность после ВТО и сопоставьте числа с посадкой.</p>
-          </section>
-
           <!-- Полноэкранная схема ростка и погона -->
           <div id="jmp-detail-diagram" class="hidden fixed inset-0 z-[100] bg-black/80 p-2 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="jmp-detail-title" onclick="if(event.target===this) closeJumperDetailDiagram()">
             <div class="w-full h-full max-w-none w-full mx-auto bg-cream-50 rounded-2xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
@@ -3774,11 +3765,6 @@ const imgHtml = safePhoto
         shoulder,
         yokeDepthCm,
         waist
-      });
-      renderJumperPatternSheet({
-        sleeveType, halfBodyCm, totalLenCm, sleeveLenCm, upperArmCm, cuffCm,
-        neckCm, yokeDepthCm, bodyTotalSts, halfBodySts, upperArmSts, cuffSts,
-        totalBodyRows, sleeveRows, gSts10, gRows10
       });
 
       // 8. Генерация подробной пошаговой инструкции с учетом ростка
