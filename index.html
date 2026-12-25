@@ -3379,7 +3379,7 @@ const imgHtml = safePhoto
       if (jmpYarnSel) {
         const prevVal = jmpYarnSel.value;
         jmpYarnSel.innerHTML = appState.stash.map(y =>
-          `<option value="${y.id}">${y.name} (${y.meterage} м/100г • ${y.weight}г)</option>`
+          `<option value="${Number(y.id)}">${escapeHtml(y.name)} (${Number(y.meterage) || 0} м/100г • ${Number(y.weight) || 0}г)</option>`
         ).join('') + `<option value="custom">Своя пряжа (вручную)</option>`;
         if (prevVal && Array.from(jmpYarnSel.options).some(o => o.value === prevVal)) {
           jmpYarnSel.value = prevVal;
