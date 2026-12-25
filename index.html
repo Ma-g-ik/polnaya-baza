@@ -3111,8 +3111,25 @@ function escapeHtml(value) {
     let convertedMatrix = null;
 
     function handleImageUploadForChart(event) {
-      const file = event.target.files?.[0];
+      const input = event.target;
+      const file = input.files?.[0];
       if (!file) return;
+
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/bmp', 'image/avif'];
+      const maxSizeBytes = 10 * 1024 * 1024;
+
+      if (!allowedTypes.includes(file.type)) {
+        showToast('Выберите изображение в формате JPG, PNG, WebP, GIF, BMP или AVIF.', 'error');
+        input.value = '';
+        return;
+      }
+
+      if (file.size > maxSizeBytes) {
+        showToast('Размер изображения не должен превышать 10 МБ.', 'error');
+        input.value = '';
+        return;
+      }
+
       const reader = new FileReader();
       reader.onload = (e) => {
         const img = new Image();
@@ -3120,7 +3137,17 @@ function escapeHtml(value) {
           uploadedImgObj = img;
           reprocessUploadedImage();
         };
+        img.onerror = () => {
+          uploadedImgObj = null;
+          showToast('Не удалось открыть изображение. Файл может быть повреждён или иметь неподдерживаемый формат.', 'error');
+          input.value = '';
+        };
         img.src = e.target.result;
+      };
+      reader.onerror = () => {
+        uploadedImgObj = null;
+        showToast('Не удалось прочитать файл. Попробуйте выбрать другое изображение.', 'error');
+        input.value = '';
       };
       reader.readAsDataURL(file);
     }
