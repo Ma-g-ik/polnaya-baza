@@ -1842,6 +1842,8 @@ function escapeHtml(value) {
     }
     async function signOutUser() {
   if (!supabaseClient) return;
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer = null;
   await supabaseClient.auth.signOut();
   currentUser = null;
   currentProfile = null;
@@ -2136,7 +2138,12 @@ function escapeHtml(value) {
     // Управление клавишей Пробел в режиме фокуса
     document.addEventListener('keydown', (e) => {
       const focusModal = document.getElementById('focus-mode-modal');
-      if (focusModal && !focusModal.classList.contains('hidden')) {
+      const target = e.target;
+      const isTypingTarget = target instanceof HTMLElement && (
+        target.isContentEditable ||
+        ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(target.tagName)
+      );
+      if (focusModal && !focusModal.classList.contains('hidden') && !isTypingTarget) {
         if (e.code === 'Space') {
           e.preventDefault();
           incrementAllSynced(1);
@@ -2167,12 +2174,13 @@ function escapeHtml(value) {
         return;
       }
 
-      voiceRecognition = new SpeechRec();
-      voiceRecognition.lang = 'ru-RU';
-      voiceRecognition.continuous = true;
-      voiceRecognition.interimResults = false;
+      const recognition = new SpeechRec();
+      voiceRecognition = recognition;
+      recognition.lang = 'ru-RU';
+      recognition.continuous = true;
+      recognition.interimResults = false;
 
-      voiceRecognition.onresult = (event) => {
+      recognition.onresult = (event) => {
         const last = event.results[event.results.length - 1][0].transcript.trim().toLowerCase();
         const heardEl = document.getElementById('voice-last-heard');
         if (heardEl) heardEl.textContent = `Услышано: «${last}»`;
@@ -2188,20 +2196,42 @@ function escapeHtml(value) {
         }
       };
 
-      voiceRecognition.onend = () => {
-        if (isVoiceActive) {
-          try { voiceRecognition.start(); } catch (e) {}
+      recognition.onerror = (event) => {
+        if (voiceRecognition !== recognition) return;
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed' || event.error === 'audio-capture') {
+          isVoiceActive = false;
+          document.getElementById('voice-status-banner')?.classList.add('hidden');
+          const dot = document.getElementById('voice-dot');
+          const btnText = document.getElementById('voice-btn-text');
+          if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-gray-400';
+          if (btnText) btnText.textContent = 'Голосовое управление';
+          showToast('Нет доступа к микрофону или он недоступен.', 'error');
+        } else {
+          console.warn('Ошибка голосового распознавания:', event.error);
         }
       };
 
+      recognition.onend = () => {
+        if (voiceRecognition !== recognition || !isVoiceActive) return;
+        try { recognition.start(); } catch (e) {
+          isVoiceActive = false;
+          document.getElementById('voice-status-banner')?.classList.add('hidden');
+          const dot = document.getElementById('voice-dot');
+          const btnText = document.getElementById('voice-btn-text');
+          if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-gray-400';
+          if (btnText) btnText.textContent = 'Голосовое управление';
+        }
+      };
+
+      isVoiceActive = true;
       try {
-        voiceRecognition.start();
-        isVoiceActive = true;
+        recognition.start();
         banner?.classList.remove('hidden');
         if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-terracotta-500';
         if (btnText) btnText.textContent = 'Выключить микрофон';
         showToast('Голосовое управление включено!', 'success');
       } catch (e) {
+        isVoiceActive = false;
         showToast('Не удалось запустить микрофон', 'error');
       }
     }
@@ -2492,8 +2522,9 @@ function escapeHtml(value) {
       const rawSts = Math.round((effCm / 10) * gSts);
       const castOnSts = Math.max(wedges * 2, Math.round(rawSts / wedges) * wedges);
       const perWedge = castOnSts / wedges;
-      const totalRows = Math.max(10, Math.round((heightCm / 10) * gRows));      const decRounds = Math.max(1, perWedge - 1);
-      const bodyRows = Math.max(4, totalRows - decRounds * 2);
+      const totalRows = Math.max(10, Math.round((heightCm / 10) * gRows));
+      const decRounds = Math.min(Math.floor(totalRows / 2), Math.max(1, perWedge - 1));
+      const bodyRows = totalRows - decRounds * 2;
 
       const instrEl = document.getElementById('hat-instructions');
       if (instrEl) {
@@ -2918,8 +2949,14 @@ function escapeHtml(value) {
 
       const gridW = chartCols * cellW;
       const gridH = chartRows * cellH;
-      canvas.width = marginLeft + gridW + marginRight;
-      canvas.height = marginTop + gridH + marginBottom;
+      const logicalWidth = marginLeft + gridW + marginRight;
+      const logicalHeight = marginTop + gridH + marginBottom;
+      const pixelRatio = Math.max(1, window.devicePixelRatio || 1);
+      canvas.width = Math.round(logicalWidth * pixelRatio);
+      canvas.height = Math.round(logicalHeight * pixelRatio);
+      canvas.style.width = `${logicalWidth}px`;
+      canvas.style.height = `${logicalHeight}px`;
+      ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -3004,10 +3041,11 @@ function escapeHtml(value) {
       const canvas = document.getElementById('knitting-chart-canvas');
       if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
-      const scaleX = canvas.width / rect.width;
-      const scaleY = canvas.height / rect.height;
-      const px = (clientX - rect.left) * scaleX;
-      const py = (clientY - rect.top) * scaleY;
+      const pixelRatio = Math.max(1, window.devicePixelRatio || 1);
+      const logicalWidth = canvas.width / pixelRatio;
+      const logicalHeight = canvas.height / pixelRatio;
+      const px = (clientX - rect.left) * (logicalWidth / rect.width);
+      const py = (clientY - rect.top) * (logicalHeight / rect.height);
 
       const { cellW, cellH, marginLeft, marginTop } = getCellDimensions();
       const c = Math.floor((px - marginLeft) / cellW);
