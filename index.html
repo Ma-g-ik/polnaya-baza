@@ -2372,7 +2372,7 @@ function escapeHtml(value) {
         const perStep = isIncrease ? 2 : -2;
         const interval = Math.max(1, Math.floor(totalRows / stepsCount));
         if (instrEl) {
-          instrEl.innerHTML = `На участке <b>${totalRows} рядов</b> нужно изменить число петель с <b>${start}</b> на <b>${end}</b> (${isIncrease ? '+' : '-'}${diff} п.):<br>` +
+          instrEl.innerHTML = `На участке <b>${totalRows} рядов</b> нужно изменить число петель с <b>${start}</b> на <b>${end}</b> (${isIncrease ? '+' : '-'}${absDiff} п.):<br>` +
             `Выполняйте по <b>${Math.abs(perStep)} п.</b> (${isIncrease ? 'прибавки' : 'убавки'} с двух сторон) примерно <b>каждый ${interval}-й ряд</b> (всего ~${stepsCount} раз).`;
         }
 
