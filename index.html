@@ -4238,7 +4238,10 @@ const imgHtml = safePhoto
       const modal = document.getElementById('jmp-detail-diagram');
       const host = document.getElementById('jmp-detail-diagram-content');
       const sleeveType = document.getElementById('jmp-sleeve-type')?.value || 'raglan';
-      if (lastJumperCalculation) { openJumperConstructionDiagram(lastJumperCalculation); return; }
+      if ((sleeveType === 'raglan' || sleeveType === 'dropped' || sleeveType === 'setin') && lastJumperCalculation) {
+        openJumperConstructionDiagram(lastJumperCalculation);
+        return;
+      }
       const stsPerCm = Math.max(0.5, (parseFloat(document.getElementById('jmp-g-sts')?.value) || 21) / 10);
       const rowsPerCm = Math.max(0.5, (parseFloat(document.getElementById('jmp-g-rows')?.value) || 28) / 10);
       const bust = Math.max(60, parseFloat(document.getElementById('jmp-bust')?.value) || 92);
@@ -4272,7 +4275,7 @@ const imgHtml = safePhoto
             <div class="rounded-xl bg-cream-100 p-3"><div class="text-xs text-forest-700">Прибавки погона</div><b class="text-lg">${increases} пар</b></div>
           </div>
           <div class="rounded-2xl border border-cream-300 bg-white p-2 sm:p-4 overflow-x-auto">
-            <div class="text-sm font-bold mb-2">Вид со стороны спинки и плеч</div>
+            <div class="text-sm font-bold mb-2">Вид со стороны спинки и плеч (вязание по кругу)</div>
             <svg viewBox="0 0 ${width} ${height}" class="w-full min-w-[620px]" role="img" aria-label="Схема укороченных рядов, точек разворота и прибавок погона">
               <rect x="260" y="65" width="380" height="385" rx="85" fill="#F4EBDD" stroke="#22362D" stroke-width="4"/>
               <path d="M 260 155 Q 450 250 640 155" fill="none" stroke="#C4623E" stroke-width="5" stroke-dasharray="10 8"/>
