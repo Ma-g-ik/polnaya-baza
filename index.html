@@ -2161,6 +2161,7 @@ function escapeHtml(value) {
     function resetTimer() {
       if (isTimerRunning) toggleTimer();
       appState.workshop.timerSeconds = 0;
+      timerTickCount = 0;
       saveState();
       updateWorkshopUI();
       calculateCost();
