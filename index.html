@@ -4255,87 +4255,14 @@ const imgHtml = safePhoto
 }
 
     function openConstructionModal() {
-      openJumperDetailDiagram();
-    }
-
-    function openJumperDetailDiagram() {
-      const modal = document.getElementById('construction-modal');
-      const host = document.getElementById('construction-modal-content');
-      const sleeveType = document.getElementById('jmp-sleeve-type')?.value || 'raglan';
-      if ((sleeveType === 'raglan' || sleeveType === 'dropped' || sleeveType === 'setin') && lastJumperCalculation) {
-        openJumperConstructionDiagram(lastJumperCalculation);
+      // Пересчитываем модель по актуальным полям формы и сохраняем её
+      // через renderJumperInstructions в lastJumperCalculation.
+      generateJumperModel();
+      if (!lastJumperCalculation) {
+        showToast('Сначала сгенерируйте модель', 'info');
         return;
       }
-      const stsPerCm = Math.max(0.5, (parseFloat(document.getElementById('jmp-g-sts')?.value) || 21) / 10);
-      const rowsPerCm = Math.max(0.5, (parseFloat(document.getElementById('jmp-g-rows')?.value) || 28) / 10);
-      const bust = Math.max(60, parseFloat(document.getElementById('jmp-bust')?.value) || 92);
-      const shoulder = Math.max(6, parseFloat(document.getElementById('jmp-shoulder')?.value) || 12);
-      const raiseCm = bust >= 100 ? 4.5 : 3.5;
-      const shortRows = Math.max(4, Math.round((raiseCm * rowsPerCm) / 2) * 2);
-      const turnCount = Math.max(3, Math.min(6, Math.round(shortRows / 2)));
-      const pogonSts = Math.max(6, Math.round((4.5 * stsPerCm) / 2) * 2);
-      const increases = Math.max(1, Math.round(shoulder * stsPerCm));
-      const step = Math.max(1, Math.floor(pogonSts / (turnCount + 1)));
-      const width = 900, height = 560;
-      const leftX = 120, rightX = 780, topY = 115, bottomY = 420;
-      const pts = [];
-      for (let i=0;i<turnCount;i++) {
-        const y = topY + (i+1)*(bottomY-topY)/(turnCount+1);
-        const x = i%2===0 ? leftX+65+(i*10) : rightX-65-(i*10);
-        pts.push({x,y,n:i+1,side:i%2===0?'Левая сторона':'Правая сторона'});
-      }
-      const pointSvg = pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="19" fill="#C4623E" stroke="#fff" stroke-width="3"/><text x="${p.x}" y="${p.y+6}" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">${p.n}</text><text x="${p.x}" y="${p.y+35}" text-anchor="middle" fill="#22362D" font-size="13">${p.side}</text>`).join('');
-      const incMarks = Array.from({length:Math.min(increases,12)},(_,i)=>{
-        const x=300+i*28;
-        return `<path d="M ${x} 265 l -9 -14 m 9 14 l 9 -14 M ${x} 265 l 0 -25" stroke="#27734F" stroke-width="3" fill="none"/>`;
-      }).join('');
-      const turnList = pts.map(p=>`<li><b>Разворот ${p.n}:</b> ${p.side.toLowerCase()}, ориентир по кромке — ${Math.round((p.n/(turnCount+1))*pogonSts)} п. от исходной линии; после поворота выполните выбранный способ закрытия отверстия (немецкий разворот или обвитие).</li>`).join('');
-      host.innerHTML = `
-        <div class="space-y-5 text-forest-900">
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div class="rounded-xl bg-cream-100 p-3"><div class="text-xs text-forest-700">Высота ростка</div><b class="text-lg">${raiseCm} см</b></div>
-            <div class="rounded-xl bg-cream-100 p-3"><div class="text-xs text-forest-700">Укороченные ряды</div><b class="text-lg">${shortRows}</b></div>
-            <div class="rounded-xl bg-cream-100 p-3"><div class="text-xs text-forest-700">Точки разворота</div><b class="text-lg">${turnCount} на сторону*</b></div>
-            <div class="rounded-xl bg-cream-100 p-3"><div class="text-xs text-forest-700">Прибавки погона</div><b class="text-lg">${increases} пар</b></div>
-          </div>
-          <div class="rounded-2xl border border-cream-300 bg-white p-2 sm:p-4 overflow-x-auto">
-            <div class="text-sm font-bold mb-2">Вид со стороны спинки и плеч (вязание по кругу)</div>
-            <svg viewBox="0 0 ${width} ${height}" class="w-full min-w-[620px]" role="img" aria-label="Схема укороченных рядов, точек разворота и прибавок погона">
-              <rect x="260" y="65" width="380" height="385" rx="85" fill="#F4EBDD" stroke="#22362D" stroke-width="4"/>
-              <path d="M 260 155 Q 450 250 640 155" fill="none" stroke="#C4623E" stroke-width="5" stroke-dasharray="10 8"/>
-              <path d="M 260 155 L 120 115 L 120 420 M 640 155 L 780 115 L 780 420" fill="none" stroke="#22362D" stroke-width="4"/>
-              <path d="M 300 180 L 600 180" stroke="#27734F" stroke-width="4" stroke-dasharray="8 7"/>
-              <text x="450" y="105" text-anchor="middle" fill="#22362D" font-size="20" font-weight="bold">СПИНКА</text>
-              <text x="450" y="205" text-anchor="middle" fill="#C4623E" font-size="16" font-weight="bold">Росток: укороченные ряды</text>
-              <text x="450" y="235" text-anchor="middle" fill="#27734F" font-size="15">Погон: прибавки вдоль двух кромок</text>
-              ${pts.map(p=>`<path d="M ${p.x} ${p.y} Q ${p.x<450?260:640} ${p.y-25} ${p.x<450?330:570} 180" fill="none" stroke="#C4623E" stroke-width="3" stroke-dasharray="7 6"/>`).join('')}
-              ${pointSvg}
-              ${incMarks}
-              <text x="450" y="505" text-anchor="middle" fill="#27734F" font-size="16" font-weight="bold">↑ прибавки по 1 п. с каждой стороны погона</text>
-            </svg>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <section class="rounded-2xl bg-cream-100 p-4">
-              <h4 class="font-bold mb-2">Последовательность разворотов</h4>
-              <ol class="list-decimal pl-5 space-y-2 text-sm">${turnList}</ol>
-              <p class="text-xs mt-3 text-forest-700">* Число точек — расчётная схема для распределения ростка. Фактическое место разворота уточняйте по числу петель плечевой зоны и посадке изделия.</p>
-            </section>
-            <section class="rounded-2xl bg-cream-100 p-4">
-              <h4 class="font-bold mb-2">Прибавки для погона</h4>
-              <ol class="list-decimal pl-5 space-y-2 text-sm">
-                <li>Отметьте две границы каждого погона маркерами.</li>
-                <li>В лицевом ряду выполните прибавку из протяжки перед первой границей и после второй границы: всего +2 п. на пару прибавок.</li>
-                <li>Повторите примерно ${increases} раз на длине плеча ${shoulder} см. Интервал в рядах: ориентировочно ${Math.max(2,Math.round((shoulder*rowsPerCm)/increases))} р.</li>
-                <li>Проверяйте ширину погона и симметрию правой и левой стороны после каждого второго ряда.</li>
-              </ol>
-            </section>
-          </div>
-          <div class="text-xs text-forest-700 bg-ochre-500/15 rounded-xl p-3">Схема ориентировочная и пересчитывается при изменении мерок и плотности. Для точной посадки контрольный образец и примерка обязательны; конкретный способ прибавки выбирайте с учётом узора и направления вязания.</div>
-        </div>`;
-      modal.classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-      const close = modal.querySelector('button');
-      close?.focus();
+      openJumperConstructionDiagram(lastJumperCalculation);
     }
 
     function closeConstructionModal() {
