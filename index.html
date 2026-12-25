@@ -2363,12 +2363,16 @@ function escapeHtml(value) {
       }
 
       if (mode === 'stitches') {
+        const changesPerStitch = Math.floor(absDiff / start);
+        const extraChanges = absDiff % start;
         const step = Math.floor(start / absDiff);
         const rem = start % absDiff;
         if (instrEl) {
-          instrEl.innerHTML = `<strong>${actionWord} ${absDiff} п.</strong> равномерно по ряду из <b>${start} п.</b> (итого станет <b>${end} п.</b>):<br>` +
-            `Делайте ${isIncrease ? 'прибавку' : 'убавку'} примерно каждые <b>${step} п.</b>` +
-            (rem > 0 ? ` (в ${rem} интервалах на 1 петлю чаще для симметрии).` : '.');
+          const distributionText = changesPerStitch > 0
+            ? `Распределите изменения по исходным петлям: по <b>${changesPerStitch}</b> ${isIncrease ? 'прибавок' : 'убавок'} на каждую петлю и ещё по одной в ${extraChanges} равномерно распределённых позициях.`
+            : `Делайте ${isIncrease ? 'прибавку' : 'убавку'} примерно каждые <b>${step}</b> п.` +
+              (rem > 0 ? ` (в ${rem} интервалах на 1 петлю чаще для симметрии).` : '.');
+          instrEl.innerHTML = `<strong>${actionWord} ${absDiff} п.</strong> равномерно по ряду из <b>${start} п.</b> (итого станет <b>${end} п.</b>):<br>` + distributionText;
         }
 
         const markers = [];
@@ -2376,7 +2380,7 @@ function escapeHtml(value) {
         for (let i = 0; i < start; i++) {
           markers.push('●');
           acc += absDiff;
-          if (acc >= start) {
+          while (acc >= start) {
             acc -= start;
             markers.push(isIncrease ? '▲+' : '▼-');
           }
