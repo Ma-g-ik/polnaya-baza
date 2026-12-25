@@ -4013,6 +4013,8 @@ const imgHtml = safePhoto
   const g = m.stsPerCm, rg = m.rowsPerCm;
   const round = n => Math.round(n * 10) / 10;
   let metrics = [], steps = [], notes = [], drawing = '';
+  const neckType = m.neckType || 'round';
+  const neckLabel = neckType === 'v' ? 'треугольная (V)' : 'круглая';
 
   if (type === 'raglan') {
     const line = 2, free = Math.max(16, m.neckSts - 8);
@@ -4026,7 +4028,7 @@ const imgHtml = safePhoto
     const shortRows = m.shortRowsCount;
 
     metrics = [
-      ['Горловина', m.neckSts + ' п.'],
+      ['Горловина', m.neckSts + ' п. · ' + neckLabel],
       ['Старт рукава', sleeve0 + ' п.'],
       ['Старт спинки / переда', back0 + ' / ' + front0 + ' п.'],
       ['Круги прибавок', incRounds],
@@ -4102,7 +4104,7 @@ const imgHtml = safePhoto
     const stepSts = Math.max(1, Math.floor(pogonSts / (turnCount + 1)));
 
     metrics = [
-      ['Горловина', m.neckSts + ' п.'],
+      ['Горловина', m.neckSts + ' п. · ' + neckLabel],
       ['Спинка / перед', halfNeck + ' / ' + halfNeck + ' п.'],
       ['Погон (старт)', pogonSts + ' п.'],
       ['Прибавок погона', raises + ' пар'],
@@ -4159,6 +4161,7 @@ const imgHtml = safePhoto
     const armRows = Math.round(m.yokeDepthCm * rg), dec = Math.max(0, Math.floor((m.upperArmSts - m.cuffSts) / 2));
     const sleeveRows = Math.round(m.sleeveLenCm * rg), interval = dec ? Math.max(2, Math.floor(sleeveRows / dec / 2) * 2) : 0;
     metrics = [
+      ['Горловина', m.neckSts + ' п. · ' + neckLabel],
       ['Половина детали', m.halfBodySts + ' п.'],
       ['Плечо', Math.round(m.shoulder * g) + ' п.'],
       ['Глубина проймы', round(m.yokeDepthCm) + ' см · ' + armRows + ' р.'],
@@ -4188,6 +4191,7 @@ const imgHtml = safePhoto
     const bind = Math.max(2, Math.round(m.halfBodySts * .08)), armRows = Math.round(m.yokeDepthCm * rg);
     const capRows = Math.max(4, Math.round(Math.min(13, m.yokeDepthCm * .42) * rg));
     metrics = [
+      ['Горловина', m.neckSts + ' п. · ' + neckLabel],
       ['Половина детали', m.halfBodySts + ' п.'],
       ['Начало проймы', bind + ' п. с каждой стороны'],
       ['Глубина проймы', round(m.yokeDepthCm) + ' см · ' + armRows + ' р.'],
