@@ -71,6 +71,26 @@
       70% { transform: scale(1.25); opacity: 0; }
       100% { transform: scale(1.25); opacity: 0; }
     }
+
+    /* Навигация: прокрутка независима от нижних карточек */
+    #desktop-sidebar { height: 100dvh; overflow: hidden; }
+    #desktop-sidebar-scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+    #desktop-sidebar-footer { flex: 0 0 auto; }
+    #mobile-bottom-nav { padding-bottom: max(.5rem, env(safe-area-inset-bottom)); }
+    @media (max-width: 1023px) {
+      body { min-height: 100dvh; }
+      #mobile-bottom-nav { position: fixed; }
+      main { min-width: 0; }
+    }
+    body.mobile-preview { display: block !important; min-height: 100dvh; }
+    body.mobile-preview > header { display: flex !important; position: sticky; top: 0; }
+    body.mobile-preview #desktop-sidebar { display: none !important; }
+    body.mobile-preview > main { padding-left: 0 !important; width: 100%; padding-bottom: 6rem; }
+    body.mobile-preview > main > div { max-width: 430px; margin-inline: auto; }
+    body.mobile-preview #mobile-bottom-nav { display: grid !important; position: fixed; }
+    body.mobile-preview #mobile-preview-toggle { background: #C4623E; color: white; }
+    #mobile-preview-toggle { position: fixed; right: 1rem; top: 1rem; z-index: 45; }
+    body.mobile-preview #mobile-preview-toggle { top: auto; bottom: 5.2rem; right: .75rem; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row font-sans selection:bg-terracotta-500 selection:text-white">
@@ -117,9 +137,11 @@
     </div>
   </header>
 
+  <button id="mobile-preview-toggle" type="button" onclick="toggleMobilePreview()" class="hidden lg:inline-flex px-3 py-2 rounded-xl bg-cream-50 border border-cream-300 text-forest-900 text-xs font-semibold shadow-md" aria-pressed="false" title="Переключить вид мобильной версии">📱 Мобильная версия</button>
+
   <!-- Боковая навигация (Desktop) -->
-  <aside class="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 bg-cream-50 border-r border-cream-300 p-6 justify-between z-20">
-    <div>
+  <aside id="desktop-sidebar" class="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 bg-cream-50 border-r border-cream-300 p-6 justify-between z-20">
+    <div id="desktop-sidebar-scroll" class="flex-1 min-h-0 overflow-y-auto pr-1">
       <!-- Логотип -->
       <div class="flex items-center gap-3 pb-6 border-b border-cream-200">
         <div class="w-11 h-11 rounded-2xl bg-forest-800 text-cream-50 flex items-center justify-center shadow-md">
@@ -198,8 +220,9 @@
 
   <div id="wallet-history" class="hidden max-h-40 overflow-y-auto border-t border-cream-200 pt-2 space-y-1"></div>
 </div>
+    </div>
     <!-- Нижняя карточка тарифа и быстрого статуса -->
-    <div class="space-y-3">
+    <div id="desktop-sidebar-footer" class="space-y-3 pt-3">
       <div onclick="openSubscriptionModal()" class="cursor-pointer bg-gradient-to-br from-forest-800 to-forest-900 text-cream-50 rounded-2xl p-4 border border-forest-700 shadow-sm hover:opacity-95 transition">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold uppercase tracking-wider text-ochre-500 flex items-center gap-1.5">
@@ -1112,7 +1135,7 @@
   </main>
 
   <!-- Нижняя панель навигации для мобильных устройств -->
-  <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-cream-50 border-t border-cream-300 grid grid-cols-4 py-2 px-1 z-30 shadow-lg">
+  <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 bg-cream-50 border-t border-cream-300 grid grid-cols-4 py-2 px-1 z-30 shadow-lg">
     <button onclick="switchMainTab('workshop')" id="mnav-workshop" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-terracotta-600 font-semibold">
       <span class="text-lg">🧶</span>
       <span class="text-[10px]">Мастерская</span>
@@ -1597,6 +1620,20 @@ function escapeHtml(value) {
       } catch (e) {}    }
 
     // Переключение 4 главных вкладок
+    function toggleMobilePreview(force) {
+      const enabled = typeof force === 'boolean'
+        ? force
+        : !document.body.classList.contains('mobile-preview');
+      document.body.classList.toggle('mobile-preview', enabled);
+      const btn = document.getElementById('mobile-preview-toggle');
+      if (btn) {
+        btn.setAttribute('aria-pressed', String(enabled));
+        btn.textContent = enabled ? '🖥️ Версия компьютера' : '📱 Мобильная версия';
+      }
+      try { localStorage.setItem('polnaya_baza_mobile_preview', enabled ? '1' : '0'); } catch (e) {}
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function switchMainTab(tabName) {
       ['workshop', 'calculators', 'studio', 'organizer'].forEach(name => {
         const sec = document.getElementById(`section-${name}`);
@@ -1627,6 +1664,9 @@ function escapeHtml(value) {
       });
 
       if (tabName === 'studio') renderChartCanvas();
+      if (window.matchMedia('(max-width: 1023px)').matches || document.body.classList.contains('mobile-preview')) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
 
     // =========================================================================
@@ -1711,8 +1751,8 @@ function escapeHtml(value) {
 
     async function purchasePlan(planCode) {
       if (!supabaseClient || !currentUser) { openAuthModal(); showToast('Сначала войдите в аккаунт', 'info'); return; }
-      if (planCode === 'lifetime' && Number(serverPlans.lifetime?.price_kopecks) !== 349000) {
-        showToast('На сервере ещё не установлена цена 3 490 ₽. Покупка временно остановлена, чтобы не списать неверную сумму.', 'error');
+      if (!serverPlans[planCode] || !serverPlans[planCode].is_active || Number(serverPlans[planCode].price_kopecks) < 100) {
+        showToast('Тариф недоступен или его цена ещё не загружена с сервера. Обновите данные и попробуйте снова.', 'error');
         return;
       }
       try {
@@ -1728,28 +1768,38 @@ function escapeHtml(value) {
     function applyPromoCode() { showToast('Промокоды будут подключены после настройки серверных правил акций.', 'info'); }
 
     async function savePaywallSettings() {
-      if (!supabaseClient || !currentProfile?.is_admin) { showToast('Настройки доступны только авторизованному администратору', 'error'); return; }
-      const plans = [
-  { code: 'month', price: Math.max(1, Number(document.getElementById('cfg-price-month').value) || 390) },
-  { code: 'year', price: Math.max(1, Number(document.getElementById('cfg-price-year').value) || 2490) },
-  { code: 'lifetime', price: Math.max(1, Number(document.getElementById('cfg-price-lifetime').value) || 3490) }
-];
-      
-      try {
-        for (const plan of plans) {
-          const { error } = await supabaseClient.rpc('admin_set_plan_price', { p_plan_code: plan.code, p_price_kopecks: Math.round(plan.price * 100) });
-          if (error) throw error;
+      if (!supabaseClient || !currentUser || !currentProfile?.is_admin) {
+        showToast('Настройки доступны только авторизованному администратору', 'error');
+        return;
+      }
+
+      const readPrice = id => {
+        const value = Number(document.getElementById(id)?.value);
+        if (!Number.isFinite(value) || value < 1 || value > 10000000) {
+          throw new Error('Проверьте цены тарифов: допустимо от 1 до 10 000 000 ₽.');
         }
-        const { error: limitsError } = await supabaseClient.rpc('admin_set_app_limits', {
-          p_free_max_grid: Math.max(10, Math.min(80, Number(document.getElementById('cfg-free-max-grid').value) || 24)),
-          p_free_max_colors: Math.max(2, Math.min(12, Number(document.getElementById('cfg-free-max-colors').value) || 4)),
+        return Math.round(value * 100);
+      };
+
+      try {
+        const payload = {
+          p_price_month_kopecks: readPrice('cfg-price-month'),
+          p_price_year_kopecks: readPrice('cfg-price-year'),
+          p_price_lifetime_kopecks: readPrice('cfg-price-lifetime'),
+          p_free_max_grid: Math.max(10, Math.min(80, Math.round(Number(document.getElementById('cfg-free-max-grid').value) || 24))),
+          p_free_max_colors: Math.max(2, Math.min(12, Math.round(Number(document.getElementById('cfg-free-max-colors').value) || 4))),
           p_lock_cables: document.getElementById('cfg-lock-cables').checked,
           p_lock_export: document.getElementById('cfg-lock-export').checked
-        });
-        if (limitsError) throw limitsError;
-        await refreshAccountData(); updateSubscriptionUI();
-        showToast('Цены и ограничения сохранены на сервере', 'success'); switchSubTab('plans');
-      } catch (e) { showToast(e.message || 'Не удалось сохранить настройки', 'error'); }
+        };
+        const { error } = await supabaseClient.rpc('admin_save_configuration', payload);
+        if (error) throw error;
+        await refreshAccountData();
+        updateSubscriptionUI();
+        showToast('Все цены и ограничения сохранены одним действием на сервере', 'success');
+        switchSubTab('plans');
+      } catch (e) {
+        showToast(e.message || 'Не удалось сохранить настройки', 'error');
+      }
     }
 
     function openAuthModal() { const m=document.getElementById('auth-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
@@ -1838,8 +1888,9 @@ function escapeHtml(value) {
       const active=sub && (sub.plan_code==='lifetime' || !sub.expires_at || new Date(sub.expires_at)>new Date());
       appState.subscription.tier=active?'pro':'free';
       appState.subscription.planName=active?('Мастер PRO · '+sub.plan_code):'Базовый (Free)';
-      ['month','year'].forEach(code=>{ if(serverPlans[code]) appState.subscription[code==='month'?'priceMonth':'priceYear']=Math.round(serverPlans[code].price_kopecks/100); });
-      appState.subscription.priceLifetime = 3490;
+      if (serverPlans.month) appState.subscription.priceMonth = Math.round(serverPlans.month.price_kopecks / 100);
+      if (serverPlans.year) appState.subscription.priceYear = Math.round(serverPlans.year.price_kopecks / 100);
+      if (serverPlans.lifetime) appState.subscription.priceLifetime = Math.round(serverPlans.lifetime.price_kopecks / 100);
       renderAccountBar(); updateSubscriptionUI();
       cloudSyncReady = true;
       renderProjects(); renderStash(); updateWorkshopUI();
@@ -3797,6 +3848,9 @@ const imgHtml = safePhoto
     window.addEventListener('DOMContentLoaded', () => {
       initSupabase().catch(e=>{ console.error('Supabase init:',e); renderAccountBar(); });
       updateSubscriptionUI();
+      try {
+        if (localStorage.getItem('polnaya_baza_mobile_preview') === '1') toggleMobilePreview(true);
+      } catch (e) {}
       updateWorkshopUI();
       renderCustomCounters();
       populateProjectSelects();
