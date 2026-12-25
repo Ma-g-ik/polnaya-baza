@@ -91,6 +91,11 @@
     body.mobile-preview #mobile-preview-toggle { background: #C4623E; color: white; }
     #mobile-preview-toggle { position: fixed; right: 1rem; top: 1rem; z-index: 45; }
     body.mobile-preview #mobile-preview-toggle { top: auto; bottom: 5.2rem; right: .75rem; }
+    /* Схема джемпера: подсветка точек разворота и линий роста */
+    .jmp-turn-point { cursor: pointer; }
+    .jmp-turn-point:hover circle { stroke: #E0A458; stroke-width: 4; }
+    .jmp-legend { font-size: 10px; fill: #22362D; }
+    .jmp-legend-line { stroke-width: 1.2; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row font-sans selection:bg-terracotta-500 selection:text-white">
