@@ -2704,6 +2704,7 @@ function escapeHtml(value) {
         selectStitchTool('color');
       }
       renderChartCanvas();
+      saveChartProject(false);
     }
 
     function selectChartColor(hex) {
@@ -2711,6 +2712,7 @@ function escapeHtml(value) {
       if (chartMode === 'jacquard') {
         selectStitchTool('color');
       }
+      saveChartProject(false);
     }
 
     function selectStitchTool(tool) {
