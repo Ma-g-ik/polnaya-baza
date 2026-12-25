@@ -3875,6 +3875,12 @@ const imgHtml = safePhoto
       let constructionLines = '';
       let turnPointSvg = '';
       let legendSvg = '';
+      let neckCut = '';
+      if (d.neckType === 'v') {
+        neckCut = `<path d="M${cx - 26},${bodyTopY} L${cx},${bodyTopY + 34} L${cx + 26},${bodyTopY}" fill="none" stroke="#22362D" stroke-width="2"/>`;
+      } else {
+        neckCut = `<path d="M${cx - 26},${bodyTopY} Q${cx},${bodyTopY + 18} ${cx + 26},${bodyTopY}" fill="none" stroke="#22362D" stroke-width="2"/>`;
+      }
 
       if (d.sleeveType === 'raglan') {
         constructionLines = `
@@ -3936,7 +3942,8 @@ const imgHtml = safePhoto
         <path d="M${cx - 26},${bodyTopY} L${cx - bodyHalfW},${bodyTopY + 12} L${cx - bodyHalfW},${bodyBotY} L${cx + bodyHalfW},${bodyBotY} L${cx + bodyHalfW},${bodyTopY + 12} L${cx + 26},${bodyTopY} Q${cx},${bodyTopY + 18} ${cx - 26},${bodyTopY} Z" fill="#F7F2E9" stroke="#22362D" stroke-width="2.4" stroke-linejoin="round"/>
         <!-- Росток спинки -->
         <path d="M${cx - 26},${bodyTopY} Q${cx},${bodyTopY - 12} ${cx + 26},${bodyTopY}" fill="none" stroke="#C4623E" stroke-width="2" stroke-dasharray="3,2"/>
-        <text x="${cx}" y="${bodyTopY - 16}" text-anchor="middle" fill="#C4623E" font-size="10" font-weight="bold">Горловина ${d.neckCm} см + росток</text>
+        ${neckCut}
+        <text x="${cx}" y="${bodyTopY - 16}" text-anchor="middle" fill="#C4623E" font-size="10" font-weight="bold">Горловина ${d.neckCm} см (${d.neckType === 'v' ? 'V-образная' : 'круглая'}) + росток</text>
         ${constructionLines}
         ${turnPointSvg}
         <!-- Резинка по низу -->
