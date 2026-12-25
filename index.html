@@ -397,8 +397,7 @@
                 <input id="cost-hourly-rate" type="number" value="450" min="0" oninput="calculateCost()" class="w-full px-3 py-2 rounded-xl bg-cream-100 border border-cream-300 text-sm font-semibold" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-forest-700 mb-1">Стоимость пряжи (₽)</label>
-                <input id="cost-yarn-price" type="number" value="1800" min="0" oninput="calculateCost()" class="w-full px-3 py-2 rounded-xl bg-cream-100 border border-cream-300 text-sm font-semibold" />
+                <label class="block text-xs font-medium text-forest-700 mb-1">Стоимость пряжи (₽)</label>                <input id="cost-yarn-price" type="number" value="1800" min="0" oninput="calculateCost()" class="w-full px-3 py-2 rounded-xl bg-cream-100 border border-cream-300 text-sm font-semibold" />
               </div>
               <div>
                 <label class="block text-xs font-medium text-forest-700 mb-1">Фурнитура и упаковка (₽)</label>
@@ -797,8 +796,7 @@
             </div>
             <div class="lg:col-span-6 flex justify-center">
               <svg id="hat-svg" viewBox="0 0 400 300" class="w-full max-w-md h-auto"></svg>
-            </div>
-          </div>
+            </div>          </div>
 
           <!-- Вкладка В: Носки и варежки -->
           <div id="garment-socks" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
@@ -1197,8 +1195,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-forest-700 mb-1">Состав</label>
-            <input id="ym-comp" type="text" placeholder="65% шерсть, 35% альпака" class="w-full px-3 py-2 rounded-xl bg-cream-100 border border-cream-300 text-sm" />
-          </div>
+            <input id="ym-comp" type="text" placeholder="65% шерсть, 35% альпака" class="w-full px-3 py-2 rounded-xl bg-cream-100 border border-cream-300 text-sm" />          </div>
           <div>
             <label class="block text-xs font-medium text-forest-700 mb-1">Цвет / Лот</label>
             <input id="ym-color" type="text" placeholder="Полынь / Lot 402" class="w-full px-3 py-2 rounded-xl bg-cream-100 border border-cream-300 text-sm" />
@@ -1519,7 +1516,7 @@ function escapeHtml(value) {
         if (!raw) return JSON.parse(JSON.stringify(defaultState));
         const parsed = JSON.parse(raw);
         return {
-          subscription: { ...defaultState.subscription, ...(parsed.subscription || {}) },
+          subscription: { ...defaultState.subscription, ...(parsed.subscription || {}), priceLifetime: 3490 },
           workshop: { ...defaultState.workshop, ...(parsed.workshop || {}) },
           stash: Array.isArray(parsed.stash) ? parsed.stash : defaultState.stash,
           projects: Array.isArray(parsed.projects) ? parsed.projects : defaultState.projects
@@ -1597,8 +1594,7 @@ function escapeHtml(value) {
         gain.connect(ctx.destination);
         osc.start();
         osc.stop(ctx.currentTime + duration);
-      } catch (e) {}
-    }
+      } catch (e) {}    }
 
     // Переключение 4 главных вкладок
     function switchMainTab(tabName) {
@@ -1715,6 +1711,10 @@ function escapeHtml(value) {
 
     async function purchasePlan(planCode) {
       if (!supabaseClient || !currentUser) { openAuthModal(); showToast('Сначала войдите в аккаунт', 'info'); return; }
+      if (planCode === 'lifetime' && Number(serverPlans.lifetime?.price_kopecks) !== 349000) {
+        showToast('На сервере ещё не установлена цена 3 490 ₽. Покупка временно остановлена, чтобы не списать неверную сумму.', 'error');
+        return;
+      }
       try {
         const { data, error } = await supabaseClient.rpc('purchase_subscription', { p_plan_code: planCode });
         if (error) throw error;
@@ -1813,7 +1813,7 @@ function escapeHtml(value) {
       if (!supabaseClient || !currentUser) return;
       cloudSyncReady = false;
       const [{data:profile,error:pe},{data:wallet,error:we},{data:sub,error:se},{data:plans,error:ple},{data:cloudRow,error:ce},{data:settings,error:ste}] = await Promise.all([
-        supabaseClient.from('profiles').select('id,email,is_admin').eq('id',currentUser.id).maybeSingle()
+        supabaseClient.from('profiles').select('id,email,is_admin').eq('id',currentUser.id).maybeSingle(),
         supabaseClient.from('wallets').select('balance_kopecks').eq('user_id',currentUser.id).maybeSingle(),
         supabaseClient.from('user_subscriptions').select('plan_code,status,expires_at').eq('user_id',currentUser.id).eq('status','active').order('created_at',{ascending:false}).limit(1).maybeSingle(),
         supabaseClient.from('subscription_plans').select('code,price_kopecks,is_active'),
@@ -1838,7 +1838,8 @@ function escapeHtml(value) {
       const active=sub && (sub.plan_code==='lifetime' || !sub.expires_at || new Date(sub.expires_at)>new Date());
       appState.subscription.tier=active?'pro':'free';
       appState.subscription.planName=active?('Мастер PRO · '+sub.plan_code):'Базовый (Free)';
-      ['month','year','lifetime'].forEach(code=>{ if(serverPlans[code]) appState.subscription[code==='month'?'priceMonth':code==='year'?'priceYear':'priceLifetime']=Math.round(serverPlans[code].price_kopecks/100); });
+      ['month','year'].forEach(code=>{ if(serverPlans[code]) appState.subscription[code==='month'?'priceMonth':'priceYear']=Math.round(serverPlans[code].price_kopecks/100); });
+      appState.subscription.priceLifetime = 3490;
       renderAccountBar(); updateSubscriptionUI();
       cloudSyncReady = true;
       renderProjects(); renderStash(); updateWorkshopUI();
@@ -1997,8 +1998,7 @@ function escapeHtml(value) {
     }
 
     function renderCustomCounters() {
-      const container = document.getElementById('custom-counters-list');
-      if (!container) return;
+      const container = document.getElementById('custom-counters-list');      if (!container) return;
       const list = appState.workshop.customCounters || [];
       if (!list.length) {
         container.innerHTML = `<div class="col-span-full text-xs text-forest-700/70 py-3">Дополнительных счетчиков пока нет.</div>`;
@@ -2137,28 +2137,25 @@ function escapeHtml(value) {
     // Таймер проекта и расчет себестоимости
     function toggleTimer() {
       const btn = document.getElementById('timer-start-btn');
-     if (isTimerRunning) {
-  clearInterval(timerInterval);
-  isTimerRunning = false;
-  timerTickCount = 0;
-  saveState(); // принудительное сохранение при паузе
-  if (btn) btn.innerHTML = '<span>▶</span> Продолжить таймер';
-}
-      } else {
-        isTimerRunning = true;
-        if (btn) btn.innerHTML = '<span>⏸</span> Пауза';
-        let timerTickCount = 0;
-timerInterval = setInterval(() => {
-  appState.workshop.timerSeconds += 1;
-  timerTickCount += 1;
-  // Сохраняем в localStorage/облако раз в 15 секунд, а не каждую секунду
-  if (timerTickCount % 15 === 0) {
-    saveState();
-  }
-  updateWorkshopUI();
-  calculateCost();
-}, 1000);
+
+      if (isTimerRunning) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        isTimerRunning = false;
+        saveState();
+        if (btn) btn.innerHTML = '<span>▶</span> Продолжить таймер';
+        return;
       }
+
+      isTimerRunning = true;
+      if (btn) btn.innerHTML = '<span>⏸</span> Пауза';
+      timerInterval = setInterval(() => {
+        appState.workshop.timerSeconds += 1;
+        timerTickCount += 1;
+        if (timerTickCount % 15 === 0) saveState();
+        updateWorkshopUI();
+        calculateCost();
+      }, 1000);
     }
 
     function resetTimer() {
@@ -2397,8 +2394,7 @@ timerInterval = setInterval(() => {
       const rawSts = Math.round((effCm / 10) * gSts);
       const castOnSts = Math.max(wedges * 2, Math.round(rawSts / wedges) * wedges);
       const perWedge = castOnSts / wedges;
-      const totalRows = Math.max(10, Math.round((heightCm / 10) * gRows));
-      const decRounds = Math.max(1, perWedge - 1);
+      const totalRows = Math.max(10, Math.round((heightCm / 10) * gRows));      const decRounds = Math.max(1, perWedge - 1);
       const bodyRows = Math.max(4, totalRows - decRounds * 2);
 
       const instrEl = document.getElementById('hat-instructions');
@@ -2797,8 +2793,7 @@ timerInterval = setInterval(() => {
         ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.moveTo(x + halfW * 0.45, yBot);
-        ctx.lineTo(x + totalW - halfW * 0.45, yTop);
-        ctx.stroke();
+        ctx.lineTo(x + totalW - halfW * 0.45, yTop);        ctx.stroke();
       }
 
       // Мини-метка ширины косы для широких аранов (6 и 8 петель)
@@ -3197,8 +3192,7 @@ const imgHtml = safePhoto
               <div class="pt-2 border-t border-cream-200 flex items-center justify-between">
                 <div>
                   <span class="text-xs text-forest-700">Остаток: </span>
-                  <span class="font-bold text-sm text-forest-900">${y.weight} г</span>
-                  <span class="text-[11px] text-forest-700/80">(~${metersLeft} м)</span>
+                  <span class="font-bold text-sm text-forest-900">${y.weight} г</span>                  <span class="text-[11px] text-forest-700/80">(~${metersLeft} м)</span>
                 </div>
                 <div class="flex items-center gap-1">
                   <button onclick="adjustYarnWeight(${y.id}, -25)" class="px-2 py-1 rounded-lg bg-cream-200 hover:bg-cream-300 text-xs font-bold">−25г</button>
@@ -3597,8 +3591,7 @@ const imgHtml = safePhoto
         bodyTotalSts,
         halfBodySts,
         halfBodyCm,
-        totalLenCm,
-        totalBodyRows,
+        totalLenCm,        totalBodyRows,
         upperArmCm,
         upperArmSts,
         cuffCm,
