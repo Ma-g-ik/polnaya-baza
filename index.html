@@ -3099,7 +3099,10 @@ function escapeHtml(value) {
       const link = document.createElement('a');
       link.download = `shema-vyazaniya-${chartCols}x${chartRows}.png`;
       link.href = outCanvas.toDataURL('image/png');
+      link.style.display = 'none';
+      document.body.appendChild(link);
       link.click();
+      link.remove();
       showToast('Схема с легендой сохранена в PNG!', 'success');
     }
 
