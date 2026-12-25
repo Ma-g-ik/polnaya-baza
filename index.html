@@ -96,6 +96,30 @@
     .jmp-turn-point:hover circle { stroke: #E0A458; stroke-width: 4; }
     .jmp-legend { font-size: 10px; fill: #22362D; }
     .jmp-legend-line { stroke-width: 1.2; }
+    /* ===== Схемы конструкций: интерактив и сетка ===== */
+    .cm-svg { display: block; width: 100%; height: auto; }
+    .cm-grid-line { stroke: #EFE5D5; stroke-width: 1; }
+    .cm-zone { transition: opacity 0.25s ease, fill 0.25s ease; cursor: pointer; }
+    .cm-zone:hover { opacity: 0.85; }
+    .cm-zone:hover .cm-zone-label { fill: #853B20; }
+    .cm-zone-label { transition: fill 0.25s ease; font-family: Inter, sans-serif; font-weight: 700; }
+    .cm-label { font-family: Inter, sans-serif; font-size: 11px; fill: #22362D; }
+    .cm-label-bold { font-family: Inter, sans-serif; font-size: 13px; font-weight: 700; fill: #22362D; }
+    .cm-label-accent { font-family: Inter, sans-serif; font-size: 13px; font-weight: 700; fill: #C4623E; }
+    .cm-label-green { font-family: Inter, sans-serif; font-size: 12px; font-weight: 700; fill: #27734F; }
+    .cm-turn { transition: transform 0.2s ease; transform-box: fill-box; transform-origin: center; }
+    .cm-turn:hover { transform: scale(1.25); }
+    .cm-dim-line { stroke: #853B20; stroke-width: 1; stroke-dasharray: 3 3; }
+    .cm-legend { font-family: Inter, sans-serif; font-size: 10px; fill: #22362D; }
+    .cm-legend-box { fill: #FDFBF7; stroke: #E2D2BA; stroke-width: 1; }
+    .cm-arrow { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .cm-arrow-green { stroke: #27734F; }
+    .cm-arrow-terra { stroke: #C4623E; }
+    .cm-arrow-ochre { stroke: #E0A458; }
+    @media (max-width: 640px) {
+      .cm-label, .cm-label-bold, .cm-label-accent, .cm-label-green { font-size: 10px; }
+      .cm-legend { font-size: 9px; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row font-sans selection:bg-terracotta-500 selection:text-white">
