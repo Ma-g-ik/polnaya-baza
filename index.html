@@ -621,17 +621,18 @@
             </div>
           </div>
 
-          <!-- Полноэкранная схема ростка и погона -->
-          <div id="jmp-detail-diagram" class="hidden fixed inset-0 z-[100] bg-black/80 p-2 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="jmp-detail-title" onclick="if(event.target===this) closeJumperDetailDiagram()">
-            <div class="w-full h-full max-w-none w-full mx-auto bg-cream-50 rounded-2xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
-              <div class="flex items-center justify-between gap-3 p-4 sm:px-6 border-b border-cream-300">
-                <div>
-                  <h3 id="jmp-detail-title" class="font-serif text-lg sm:text-2xl font-bold text-forest-900">Схема ростка и формирования погона</h3>
-                  <p class="text-xs text-forest-700">Точки разворота, укороченные ряды и прибавки</p>
+          <!-- МОДАЛЬНОЕ ОКНО: ПОДРОБНАЯ СХЕМА КОНСТРУКЦИИ -->
+          <div id="construction-modal" class="hidden fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm p-2 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="construction-modal-title" onclick="if(event.target===this) closeConstructionModal()">
+            <div class="w-full h-full max-w-6xl mx-auto bg-cream-50 rounded-2xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+              <div class="flex items-start justify-between gap-3 p-4 sm:px-6 border-b border-cream-300 bg-cream-50">
+                <div class="min-w-0">
+                  <span class="text-xs font-bold uppercase tracking-wider text-terracotta-600" id="construction-modal-eyebrow">Техническая схема</span>
+                  <h3 id="construction-modal-title" class="font-serif text-lg sm:text-2xl font-bold text-forest-900 truncate">Схема конструкции</h3>
+                  <p id="construction-modal-subtitle" class="text-xs text-forest-700">Расчёт по вашим меркам и плотности</p>
                 </div>
-                <button type="button" onclick="closeJumperDetailDiagram()" class="shrink-0 rounded-xl px-4 py-2 bg-forest-800 text-white text-sm font-semibold" aria-label="Закрыть схему">✕ Закрыть</button>
+                <button type="button" onclick="closeConstructionModal()" class="shrink-0 rounded-xl px-4 py-2 bg-forest-800 text-white text-sm font-semibold hover:bg-forest-900" aria-label="Закрыть схему">✕ Закрыть</button>
               </div>
-              <div id="jmp-detail-diagram-content" class="flex-1 overflow-auto p-3 sm:p-6"></div>
+              <div id="construction-modal-content" class="flex-1 overflow-auto p-3 sm:p-6"></div>
             </div>
           </div>
 
@@ -3954,8 +3955,8 @@ const imgHtml = safePhoto
     }
 
     function openJumperConstructionDiagram(m) {
-  const modal = document.getElementById('jmp-detail-diagram');
-  const host = document.getElementById('jmp-detail-diagram-content');
+  const modal = document.getElementById('construction-modal');
+  const host = document.getElementById('construction-modal-content');
   if (!modal || !host || !m) return;
 
   const type = m.sleeveType;
@@ -4217,12 +4218,18 @@ const imgHtml = safePhoto
 
   modal.classList.remove('hidden');
   document.body.style.overflow = 'hidden';
+  const title = document.getElementById('construction-modal-title');
+  const subtitle = document.getElementById('construction-modal-subtitle');
+  const eyebrow = document.getElementById('construction-modal-eyebrow');
+  if (title) title.textContent = names[type] || 'Схема конструкции';
+  if (subtitle) subtitle.textContent = 'Расчёт по вашим меркам и плотности';
+  if (eyebrow) eyebrow.textContent = 'Техническая схема';
   modal.querySelector('button')?.focus();
 }
 
     function openJumperDetailDiagram() {
-      const modal = document.getElementById('jmp-detail-diagram');
-      const host = document.getElementById('jmp-detail-diagram-content');
+      const modal = document.getElementById('construction-modal');
+      const host = document.getElementById('construction-modal-content');
       const sleeveType = document.getElementById('jmp-sleeve-type')?.value || 'raglan';
       if ((sleeveType === 'raglan' || sleeveType === 'dropped' || sleeveType === 'setin') && lastJumperCalculation) {
         openJumperConstructionDiagram(lastJumperCalculation);
@@ -4300,15 +4307,15 @@ const imgHtml = safePhoto
       close?.focus();
     }
 
-    function closeJumperDetailDiagram() {
-      const modal = document.getElementById('jmp-detail-diagram');
+    function closeConstructionModal() {
+      const modal = document.getElementById('construction-modal');
       if (!modal) return;
       modal.classList.add('hidden');
       document.body.style.overflow = '';
     }
 
     document.addEventListener('keydown', event => {
-      if (event.key === 'Escape') closeJumperDetailDiagram();
+      if (event.key === 'Escape') closeConstructionModal();
     });
 
     function renderJumperInstructions(m) {
