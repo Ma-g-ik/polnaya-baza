@@ -1936,6 +1936,7 @@ function escapeHtml(value) {
     // БЛОК 1: МАСТЕРСКАЯ (Мультисчетчик, Фокус-режим, Голос, Таймер, Цена)
     // =========================================================================
     let timerInterval = null;
+    let timerTickCount = 0;
     let isTimerRunning = false;
     let voiceRecognition = null;
     let isVoiceActive = false;
