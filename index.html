@@ -535,7 +535,7 @@
                   </div>
                   <div>
                     <label class="block text-xs font-medium text-forest-700 mb-1">Горловина</label>
-                    <select id="jmp-neck-type" onchange="generateJumperModel()" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-300 text-xs font-semibold">
+                    <select id="jmp-neck-type" onchange="appState.workshop.jumperNeckType=this.value; saveState(); generateJumperModel()" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-300 text-xs font-semibold">
                       <option value="round" selected>Круглая</option>
                       <option value="v">Треугольная (V-образная)</option>
                     </select>
@@ -1566,6 +1566,7 @@ function escapeHtml(value) {
         paymentUrl: ''
       },
       workshop: {
+        jumperNeckType: 'round',
         totalRows: 0,
         totalGoal: 120,
         syncTotal: true,
@@ -4403,6 +4404,10 @@ const imgHtml = safePhoto
         if (localStorage.getItem('polnaya_baza_mobile_preview') === '1') toggleMobilePreview(true);
       } catch (e) {}
       updateWorkshopUI();
+      const neckSel = document.getElementById('jmp-neck-type');
+      if (neckSel && appState.workshop.jumperNeckType) {
+        neckSel.value = appState.workshop.jumperNeckType;
+      }
       renderCustomCounters();
       populateProjectSelects();
       onJumperYarnChange();
