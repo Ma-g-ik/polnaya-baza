@@ -2428,9 +2428,19 @@ function escapeHtml(value) {
       const linesTotalSts = lineSts * 4;
       const bodyAndSleeves = Math.max(8, totalNeckSts - linesTotalSts);
 
-      const sleeveSts = Math.max(2, Math.round(bodyAndSleeves * 0.16));
-      const backSts = Math.max(4, Math.round(bodyAndSleeves * 0.34));
-      const frontSts = Math.max(4, bodyAndSleeves - backSts - sleeveSts * 2);
+      // Распределяем петли пропорционально и сохраняем точную сумму даже при малой горловине.
+      const raglanParts = [0.34, 0.34, 0.16, 0.16].map((share, index) => ({
+        index,
+        sts: Math.floor(bodyAndSleeves * share),
+        remainder: (bodyAndSleeves * share) % 1
+      }));
+      let unassignedSts = bodyAndSleeves - raglanParts.reduce((sum, part) => sum + part.sts, 0);
+      raglanParts.slice().sort((a, b) => b.remainder - a.remainder).slice(0, unassignedSts)
+        .forEach(part => { raglanParts[part.index].sts += 1; });
+
+      const backSts = raglanParts[0].sts;
+      const frontSts = raglanParts[1].sts;
+      const sleeveSts = raglanParts[2].sts;
 
       const shortRows = Math.max(2, Math.round((shortCm / 10) * gRows));
       const stepSts = Math.max(1, Math.floor(sleeveSts / (turns + 1)));
