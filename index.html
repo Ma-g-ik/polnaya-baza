@@ -591,10 +591,11 @@
             <div class="lg:col-span-6 flex flex-col justify-between gap-4">
               <div class="bg-cream-100 rounded-3xl p-4 border border-cream-300 flex flex-col items-center justify-center">
                 <div class="w-full flex items-center justify-between mb-2 px-1">
-                  <span class="text-xs font-bold text-forest-900">Эскиз и схема-чертеж основных измерений</span>
+                  <span class="text-xs font-bold text-forest-900">Внешний вид и основные размеры</span>
                   <span id="jmp-model-badge" class="px-2.5 py-0.5 rounded-full bg-forest-800 text-cream-50 text-[11px] font-semibold">Реглан • Свободный</span>
                 </div>
                 <svg id="jumper-blueprint-svg" viewBox="0 0 460 350" class="w-full max-w-lg h-auto"></svg>
+                <p class="text-[11px] text-forest-700 mt-2 text-center">Это эскиз фасона, а не выкройка в масштабе. Точные числа и порядок вязания — в инструкции ниже.</p>
               </div>
 
               <!-- Карточка расхода пряжи в метрах и граммах -->
@@ -632,7 +633,7 @@
           <!-- Подробная пошаговая инструкция-описание вязания модели с учетом ростка -->
           <div class="bg-cream-100 rounded-3xl p-5 sm:p-6 border border-cream-300 space-y-3">
             <div class="flex items-center justify-between">
-              <h4 class="font-serif text-xl sm:text-2xl font-bold text-forest-900">Подробное описание и инструкция по вязанию (с учетом ростка)</h4>
+              <h4 class="font-serif text-xl sm:text-2xl font-bold text-forest-900">Пошаговая инструкция: что и в каком порядке вязать</h4>
               <span id="jmp-total-sts-pill" class="px-3 py-1 rounded-full bg-terracotta-500/15 text-terracotta-700 text-xs font-bold"></span>
             </div>
             <div id="jmp-instruction-output" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-forest-900 leading-relaxed"></div>
@@ -3890,6 +3891,18 @@ const imgHtml = safePhoto
 
     let lastJumperCalculation = null;
 
+    function getJumperRaglanPlan(m) {
+      const lineSts=2, freeSts=Math.max(16,m.neckSts-lineSts*4);
+      const sleeveStart=Math.max(4,Math.round(freeSts*.16));
+      const backStart=Math.max(8,Math.round(freeSts*.34));
+      const frontStart=Math.max(8,freeSts-backStart-sleeveStart*2);
+      const increaseRounds=Math.ceil(Math.max(0,m.upperArmSts-sleeveStart)/2);
+      const sleeveAtSplit=sleeveStart+increaseRounds*2;
+      const bodyBeforeUnderarm=backStart+frontStart+increaseRounds*4;
+      const underarmEach=6, bodyAtSplit=bodyBeforeUnderarm+underarmEach*2;
+      return {lineSts,sleeveStart,backStart,frontStart,increaseRounds,sleeveAtSplit,bodyBeforeUnderarm,underarmEach,bodyAtSplit,bodyTarget:m.bodyTotalSts,bodyDifference:m.bodyTotalSts-bodyAtSplit,yokeRows:Math.max(1,Math.round(m.yokeDepthCm*m.rowsPerCm))};
+    }
+
     function openJumperConstructionDiagram(m) {
       const modal = document.getElementById('jmp-detail-diagram');
       const host = document.getElementById('jmp-detail-diagram-content');
@@ -3900,19 +3913,11 @@ const imgHtml = safePhoto
       const round = n => Math.round(n * 10) / 10;
       let metrics = [], steps = [], notes = [], drawing = '';
       if (type === 'raglan') {
-        const line = 2, free = Math.max(16, m.neckSts - 8);
-        const sleeve0 = Math.max(4, Math.round(free * .16));
-        const back0 = Math.max(8, Math.round(free * .34));
-        const front0 = Math.max(8, free - back0 - sleeve0 * 2);
-        const incRounds = Math.ceil(Math.max(0, m.upperArmSts - sleeve0) / 2);
-        const yokeRows = Math.max(1, Math.round(m.yokeDepthCm * rg));
-        const interval = incRounds ? Math.max(2, Math.floor(yokeRows / incRounds / 2) * 2) : 0;
-        metrics = [['Горловина',m.neckSts+' п.'],['Старт рукава',sleeve0+' п.'],['Старт спинки / переда',back0+' / '+front0+' п.'],['Круги прибавок',incRounds],['Прибавка за круг','+8 п.'],['Глубина кокетки',round(m.yokeDepthCm)+' см · '+yokeRows+' р.']];
-        for (let i = 1; i <= incRounds; i++) {
-          steps.push('Круг прибавок ' + i + ': по 1 п. до и после каждой из 4 регланных линий; на каждом рукаве станет ' + (sleeve0 + i * 2) + ' п.');
-        }
-        notes = ['Начальное распределение: спинка '+back0+' п., перед '+front0+' п., рукава по '+sleeve0+' п., четыре линии по '+line+' п.','Один круг прибавок даёт +8 петель суммарно и +2 петли каждому рукаву.','Для достижения расчётной ширины рукава '+m.upperArmSts+' п. требуется около '+incRounds+' кругов прибавок. Распределите их по '+yokeRows+' рядам кокетки (ориентир шага '+interval+' р.).','Росток '+round(m.backNeckRaiseCm)+' см ≈ '+m.shortRowsCount+' '+pluralizeRu(m.shortRowsCount, 'ряд', 'ряда', 'рядов')+'; точки разворота распределяйте симметрично по фактическим петлям спинки и рукавов.'];
-        drawing = '<rect x="390" y="95" width="420" height="510" rx="150" fill="#F7F2E9" stroke="#22362D" stroke-width="5"/><path d="M390 205 L180 95 L90 570 M810 205 L1020 95 L1110 570 M390 495 L180 605 M810 495 L1020 605" fill="none" stroke="#22362D" stroke-width="5"/><path d="M390 205 L180 95 M810 205 L1020 95 M390 495 L180 605 M810 495 L1020 605" fill="none" stroke="#C4623E" stroke-width="10"/><path d="M420 255H780 M420 285H780 M420 315H780" stroke="#27734F" stroke-width="4" stroke-dasharray="9 9"/><text x="600" y="165" text-anchor="middle" fill="#22362D" font-size="27" font-weight="700">ГОРЛОВИНА · '+m.neckSts+' п.</text><text x="600" y="365" text-anchor="middle" fill="#22362D" font-size="30" font-weight="700">СПИНКА</text><text x="600" y="410" text-anchor="middle" fill="#27734F" font-size="23">+2 п. у каждой линии</text><text x="125" y="340" text-anchor="middle" fill="#C4623E" font-size="23">РУКАВ</text><text x="1075" y="340" text-anchor="middle" fill="#C4623E" font-size="23">РУКАВ</text><text x="600" y="555" text-anchor="middle" fill="#22362D" font-size="22">ПЕРЕД · расчётное распределение</text>';
+        const p=getJumperRaglanPlan(m), interval=p.increaseRounds?Math.max(2,Math.floor(p.yokeRows/p.increaseRounds/2)*2):0;
+        metrics=[['Горловина',m.neckSts+' п.'],['Спинка / перед в начале',p.backStart+' / '+p.frontStart+' п.'],['Каждый рукав в начале',p.sleeveStart+' п.'],['Круги прибавок',p.increaseRounds],['Прибавка за круг','+8 п. всего'],['Глубина кокетки',round(m.yokeDepthCm)+' см · '+p.yokeRows+' р.'],['Тело после подрезов',p.bodyAtSplit+' п.'],['Цель по обхвату тела',p.bodyTarget+' п.']];
+        steps=['Наберите '+m.neckSts+' п. и распределите: спинка '+p.backStart+' п.; перед '+p.frontStart+' п.; каждый рукав '+p.sleeveStart+' п.; 4 регланные линии по '+p.lineSts+' п.','Росток: '+m.shortRowsCount+' укороченных рядов на высоту около '+round(m.backNeckRaiseCm)+' см. Развороты выполняйте попеременно с двух сторон.','Регланные прибавки: до и после каждой из 4 линий прибавляйте по 1 п. Это +8 п. за круг: +4 п. на перед и спинку вместе и +2 п. на каждый рукав. Нужно '+p.increaseRounds+' кругов; ориентир интервала — '+interval+' р.','После прибавок каждый рукав будет иметь '+p.sleeveAtSplit+' п., перед и спинка вместе — '+p.bodyBeforeUnderarm+' п. Перенесите рукава на нить, наберите по '+p.underarmEach+' п. подреза. На теле получится '+p.bodyAtSplit+' п.; целевое значение — '+p.bodyTarget+' п.'];
+        notes=['Красные линии — регланные линии; зелёная область — корпус; боковые части — рукава.','Один круг прибавок добавляет 8 петель. Росток добавляет высоту спинки, но не меняет общее число петель.','Фактическое число петель тела после подрезов: '+p.bodyAtSplit+'. Целевое число по меркам: '+p.bodyTarget+'. Разница: '+(p.bodyDifference>0?'+':'')+p.bodyDifference+' п.','Если разница превышает 4 п., расчёт посадки не согласован. Не начинайте тело, пока не скорректируете распределение горловины, глубину кокетки или подрезы.'];
+        drawing='<rect x="390" y="95" width="420" height="510" rx="90" fill="#F7F2E9" stroke="#22362D" stroke-width="5"/><path d="M390 205 L180 95 L90 570 M810 205 L1020 95 L1110 570" fill="none" stroke="#22362D" stroke-width="5"/><path d="M390 205 L180 95 M810 205 L1020 95" fill="none" stroke="#C4623E" stroke-width="10"/><path d="M390 495 L180 605 M810 495 L1020 605" fill="none" stroke="#C4623E" stroke-width="10"/><rect x="420" y="250" width="360" height="185" rx="12" fill="#DDE9DF" stroke="#27734F" stroke-width="3"/><text x="600" y="165" text-anchor="middle" fill="#22362D" font-size="25" font-weight="700">ГОРЛОВИНА · '+m.neckSts+' п.</text><text x="600" y="315" text-anchor="middle" fill="#22362D" font-size="28" font-weight="700">СПИНКА</text><text x="600" y="355" text-anchor="middle" fill="#27734F" font-size="21">старт '+p.backStart+' п.</text><text x="600" y="390" text-anchor="middle" fill="#27734F" font-size="20">Перед: '+p.frontStart+' п.</text><text x="125" y="335" text-anchor="middle" fill="#C4623E" font-size="22" font-weight="700">ЛЕВЫЙ</text><text x="125" y="365" text-anchor="middle" fill="#C4623E" font-size="22">рукав '+p.sleeveStart+' п.</text><text x="1075" y="335" text-anchor="middle" fill="#C4623E" font-size="22" font-weight="700">ПРАВЫЙ</text><text x="1075" y="365" text-anchor="middle" fill="#C4623E" font-size="22">рукав '+p.sleeveStart+' п.</text><text x="600" y="555" text-anchor="middle" fill="#22362D" font-size="23" font-weight="700">4 линии × '+p.lineSts+' п.</text><text x="600" y="590" text-anchor="middle" fill="#27734F" font-size="19">прибавки: +8 п. за круг</text>';
       } else if (type === 'dropped') {
         const armRows = Math.round(m.yokeDepthCm * rg), dec = Math.max(0,Math.floor((m.upperArmSts-m.cuffSts)/2));
         const sleeveRows = Math.round(m.sleeveLenCm*rg), interval = dec ? Math.max(2,Math.floor(sleeveRows/dec/2)*2) : 0;
@@ -4046,7 +4051,9 @@ const imgHtml = safePhoto
 
         step1 = `<b>1. Горловина и распределение (сверху вниз):</b><br>Наберите <b>${m.neckSts} п.</b> (${m.neckCm} см), замкните в круг и свяжите резинку 3–4 см. Распределите петли: <b>${rBack} п.</b> спинка, <b>${rFront} п.</b> перед, по <b>${rSleeve} п.</b> рукава и 4 регланные линии по <b>${lineSts} п.</b>`;
         step2 = `<b>2. Росток (${m.backNeckRaiseCm} см = ${m.shortRowsCount} укороченных рядов):</b><br>Выполните <b>${m.turnPoints} ${pluralizeRu(m.turnPoints, 'точка', 'точки', 'точек')} разворота</b> на каждом рукаве с шагом ~${stepSts} п., постепенно подключая перед. Прибавляйте по 1 п. до и после каждой регланной линии в каждом 2-м ряду. В конце ростка замкните вязание в круг.`;
-        step3 = `<b>3. Кокетка и подрезы:</b><br>Вяжите кокетку на высоту <b>${m.yokeDepthCm} см</b> (~${Math.round(m.yokeDepthCm * m.rowsPerCm)} р.), пока на тело не выйдет ~${m.bodyTotalSts - 12} п. Отделите рукава на доп. нить, добрав на подрезы по <b>6–8 п.</b> с каждой стороны. Далее вяжите тело по кругу до длины <b>${m.totalLenCm} см</b> (${m.totalBodyRows} р.) и закройте резинку.`;
+        const raglanPlan=getJumperRaglanPlan(m);
+        const raglanWarning=Math.abs(raglanPlan.bodyDifference)>4?`<div class="mt-3 rounded-xl border border-amber-400 bg-amber-50 p-3 text-amber-900"><b>Проверка расчёта:</b> после прибавок и подрезов получится ${raglanPlan.bodyAtSplit} п., а по меркам требуется ${raglanPlan.bodyTarget} п. Разница — ${raglanPlan.bodyDifference>0?'+':''}${raglanPlan.bodyDifference} п. Не начинайте корпус по этой схеме до корректировки расчёта.</div>`:'';
+        step3=`<b>3. Кокетка и разделение:</b><br>Глубина кокетки — <b>${m.yokeDepthCm} см</b> (около ${raglanPlan.yokeRows} рядов). Выполните <b>${raglanPlan.increaseRounds} кругов прибавок</b>. На каждом рукаве будет ${raglanPlan.sleeveAtSplit} п.; на переде и спинке вместе — ${raglanPlan.bodyBeforeUnderarm} п. Перенесите рукава на вспомогательную нить, наберите по ${raglanPlan.underarmEach} п. подреза. На теле получится <b>${raglanPlan.bodyAtSplit} п.</b> при целевом значении ${raglanPlan.bodyTarget} п. Вяжите до длины ${m.totalLenCm} см только после проверки совпадения чисел.${raglanWarning}`;
       } else if (m.sleeveType === 'epaulette') {
         const pogonSts = Math.max(6, Math.round((4.5 * m.stsPerCm) / 2) * 2);
         const halfNeck = Math.max(12, Math.round((m.neckSts - pogonSts * 2) / 2));
