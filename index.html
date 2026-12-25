@@ -4088,10 +4088,11 @@ const imgHtml = safePhoto
         ` Закончите резинкой 4–5 см, закройте петли эластичным способом и проведите влажно-тепловую обработку.`;
 
       out.innerHTML = `
-        <div class="p-4 rounded-2xl bg-cream-50 border border-cream-200">${step1}</div>
-        <div class="p-4 rounded-2xl bg-cream-50 border border-cream-200">${step2}</div>
-        <div class="p-4 rounded-2xl bg-cream-50 border border-cream-200">${step3}</div>
-        <div class="p-4 rounded-2xl bg-cream-50 border border-cream-200">${step4}</div>
+        <div class="md:col-span-2 rounded-xl bg-forest-800 text-cream-50 px-4 py-3 text-sm font-semibold">Вяжите по порядку. После каждого этапа сверяйте число петель и длину.</div>
+        <section class="p-4 rounded-2xl bg-cream-50 border border-cream-200"><div class="text-[11px] uppercase tracking-wide text-terracotta-600 font-bold mb-2">Этап 1 из 4</div>${step1}</section>
+        <section class="p-4 rounded-2xl bg-cream-50 border border-cream-200"><div class="text-[11px] uppercase tracking-wide text-terracotta-600 font-bold mb-2">Этап 2 из 4</div>${step2}</section>
+        <section class="md:col-span-2 p-4 rounded-2xl bg-cream-50 border border-cream-200"><div class="text-[11px] uppercase tracking-wide text-terracotta-600 font-bold mb-2">Этап 3 из 4</div>${step3}</section>
+        <section class="md:col-span-2 p-4 rounded-2xl bg-cream-50 border border-cream-200"><div class="text-[11px] uppercase tracking-wide text-terracotta-600 font-bold mb-2">Этап 4 из 4</div>${step4}</section>
       `;
     }
 
