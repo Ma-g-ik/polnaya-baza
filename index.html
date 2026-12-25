@@ -1813,8 +1813,8 @@ function escapeHtml(value) {
       if (!supabaseClient || !currentUser) return;
       cloudSyncReady = false;
       const [{data:profile,error:pe},{data:wallet,error:we},{data:sub,error:se},{data:plans,error:ple},{data:cloudRow,error:ce},{data:settings,error:ste}] = await Promise.all([
-        supabaseClient.from('profiles').select('id,email,is_admin').eq('id',currentUser.id).single(),
-        supabaseClient.from('wallets').select('balance_kopecks').eq('user_id',currentUser.id).single(),
+        supabaseClient.from('profiles').select('id,email,is_admin').eq('id',currentUser.id).maybeSingle()
+        supabaseClient.from('wallets').select('balance_kopecks').eq('user_id',currentUser.id).maybeSingle(),
         supabaseClient.from('user_subscriptions').select('plan_code,status,expires_at').eq('user_id',currentUser.id).eq('status','active').order('created_at',{ascending:false}).limit(1).maybeSingle(),
         supabaseClient.from('subscription_plans').select('code,price_kopecks,is_active'),
         supabaseClient.from('user_app_data').select('data').eq('user_id',currentUser.id).maybeSingle(),
