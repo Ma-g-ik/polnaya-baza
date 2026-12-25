@@ -2750,6 +2750,7 @@ function escapeHtml(value) {
         document.getElementById('chart-rows').value = newRows;
       }
 
+      pushChartHistory();
       const nextGrid = Array.from({ length: newRows }, (_, r) =>
         Array.from({ length: newCols }, (_, c) =>
           (chartGrid[r] && chartGrid[r][c]) ? { ...chartGrid[r][c] } : createEmptyCell('#FFFFFF', null)
@@ -2760,10 +2761,11 @@ function escapeHtml(value) {
       chartRows = newRows;
       chartGrid = nextGrid;
       chartCableStrokes = chartCableStrokes.filter(s => s.row < chartRows && (s.col + s.span) <= chartCols);
-      syncActiveChartLayer(); pushChartHistory(); renderChartCanvas(); saveChartProject(false);
+      syncActiveChartLayer(); renderChartCanvas(); saveChartProject(false);
     }
 
     function clearChartGrid() {
+      pushChartHistory();
       chartGrid = Array.from({ length: chartRows }, () =>
         Array.from({ length: chartCols }, () => createEmptyCell('#FFFFFF', null))
       );
