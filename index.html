@@ -3828,27 +3828,59 @@ const imgHtml = safePhoto
       const svg = document.getElementById('jumper-blueprint-svg');
       if (!svg) return;
 
-      // Масштабирование геометрии чертежа под выбранные параметры
-      const bodyHalfW = d.silhouette === 'semi' ? 62 : (d.silhouette === 'loose' ? 74 : 88);
+      const isCircular = d.sleeveType === 'raglan' || d.sleeveType === 'epaulette';
+      const cx = 230;
       const bodyTopY = 56;
       const bodyH = d.bodyLenType === 'short' ? 145 : (d.bodyLenType === 'hip' ? 185 : 225);
       const bodyBotY = bodyTopY + bodyH;
-      const cx = 230;
-
+      const bodyHalfW = d.silhouette === 'semi' ? 62 : (d.silhouette === 'loose' ? 74 : 88);
       const slvSpanX = d.sleeveLenType === 'short' ? 42 : (d.sleeveLenType === 'three_quarter' ? 76 : 108);
       const slvDropY = d.sleeveLenType === 'short' ? 48 : (d.sleeveLenType === 'three_quarter' ? 98 : 148);
       const slvCuffW = d.sleeveLenType === 'short' ? 24 : 18;
 
+      // Точки разворота ростка для кругового вязания
+      const turnPoints = [];
+      if (isCircular) {
+        const turns = Math.max(3, Math.min(6, Math.round(d.neckCm >= 45 ? 5 : 4)));
+        for (let i = 1; i <= turns; i++) {
+          const t = i / (turns + 1);
+          turnPoints.push({ x: cx - 26 + 52 * t, y: bodyTopY - 4 - i * 3, n: i });
+        }
+      }
+
       let constructionLines = '';
+      let turnPointSvg = '';
+      let legendSvg = '';
+
       if (d.sleeveType === 'raglan') {
         constructionLines = `
           <line x1="${cx - 26}" y1="${bodyTopY}" x2="${cx - bodyHalfW}" y2="${bodyTopY + 54}" stroke="#C4623E" stroke-width="2.5" stroke-dasharray="5,3"/>
           <line x1="${cx + 26}" y1="${bodyTopY}" x2="${cx + bodyHalfW}" y2="${bodyTopY + 54}" stroke="#C4623E" stroke-width="2.5" stroke-dasharray="5,3"/>
+          <line x1="${cx - bodyHalfW}" y1="${bodyTopY + 54}" x2="${cx - bodyHalfW}" y2="${bodyBotY}" stroke="#C4623E" stroke-width="2.5" stroke-dasharray="5,3"/>
+          <line x1="${cx + bodyHalfW}" y1="${bodyTopY + 54}" x2="${cx + bodyHalfW}" y2="${bodyBotY}" stroke="#C4623E" stroke-width="2.5" stroke-dasharray="5,3"/>
+        `;
+        legendSvg = `
+          <g transform="translate(16, 320)">
+            <line x1="0" y1="0" x2="24" y2="0" stroke="#C4623E" stroke-width="2.5" stroke-dasharray="5,3"/>
+            <text x="30" y="4" class="jmp-legend">Регланная линия</text>
+            <circle cx="4" cy="18" r="6" fill="#E0A458" stroke="#fff" stroke-width="1.5"/>
+            <text x="30" y="22" class="jmp-legend">Точка разворота ростка</text>
+          </g>
         `;
       } else if (d.sleeveType === 'epaulette') {
         constructionLines = `
           <rect x="${cx - bodyHalfW}" y="${bodyTopY - 3}" width="${bodyHalfW - 24}" height="10" rx="3" fill="#C4623E" opacity="0.28" stroke="#C4623E" stroke-width="1.8"/>
           <rect x="${cx + 24}" y="${bodyTopY - 3}" width="${bodyHalfW - 24}" height="10" rx="3" fill="#C4623E" opacity="0.28" stroke="#C4623E" stroke-width="1.8"/>
+          <line x1="${cx - 24}" y1="${bodyTopY + 4}" x2="${cx - 24}" y2="${bodyTopY + 62}" stroke="#853B20" stroke-width="2" stroke-dasharray="3,2"/>
+          <line x1="${cx + 24}" y1="${bodyTopY + 4}" x2="${cx + 24}" y2="${bodyTopY + 62}" stroke="#853B20" stroke-width="2" stroke-dasharray="3,2"/>
+        `;
+        legendSvg = `
+          <g transform="translate(16, 320)">
+            <rect x="0" y="-6" width="24" height="10" rx="3" fill="#C4623E" opacity="0.28" stroke="#C4623E" stroke-width="1.8"/>
+            <text x="30" y="4" class="jmp-legend">Погон (прибавки по краям)</text>
+            <circle cx="4" cy="18" r="6" fill="#E0A458" stroke="#fff" stroke-width="1.5"/>
+            <text x="30" y="22" class="jmp-legend">Точка разворота ростка</text>
+          </g>
         `;
       } else if (d.sleeveType === 'dropped') {
         constructionLines = `
@@ -3856,58 +3888,51 @@ const imgHtml = safePhoto
           <line x1="${cx + bodyHalfW}" y1="${bodyTopY + 14}" x2="${cx + bodyHalfW}" y2="${bodyTopY + 68}" stroke="#C4623E" stroke-width="2.5" stroke-dasharray="4,3"/>
         `;
       } else {
-        // Классический вшивной окат
         constructionLines = `
           <path d="M${cx - bodyHalfW + 10},${bodyTopY + 4} Q${cx - bodyHalfW - 2},${bodyTopY + 34} ${cx - bodyHalfW + 8},${bodyTopY + 60}" fill="none" stroke="#C4623E" stroke-width="2.5"/>
           <path d="M${cx + bodyHalfW - 10},${bodyTopY + 4} Q${cx + bodyHalfW + 2},${bodyTopY + 34} ${cx + bodyHalfW - 8},${bodyTopY + 60}" fill="none" stroke="#C4623E" stroke-width="2.5"/>
         `;
       }
 
+      if (turnPoints.length) {
+        turnPointSvg = turnPoints.map(p => `
+          <g class="jmp-turn-point" tabindex="0" role="img" aria-label="Точка разворота ${p.n}">
+            <circle cx="${p.x}" cy="${p.y}" r="6" fill="#E0A458" stroke="#fff" stroke-width="1.5"/>
+            <text x="${p.x}" y="${p.y + 3}" text-anchor="middle" fill="#17251E" font-size="8" font-weight="bold">${p.n}</text>
+          </g>
+        `).join('');
+      }
+
       svg.innerHTML = `
         <rect x="8" y="8" width="444" height="334" rx="22" fill="#FDFBF7" stroke="#E2D2BA" stroke-width="1.5"/>
-
         <!-- Рукава -->
-        <polygon points="${cx - bodyHalfW},${bodyTopY + 12} ${cx - bodyHalfW - slvSpanX},${bodyTopY + slvDropY} ${cx - bodyHalfW - slvSpanX + slvCuffW},${bodyTopY + slvDropY + 16} ${cx - bodyHalfW},${bodyTopY + 62}"
-                 fill="#EFE5D5" stroke="#22362D" stroke-width="2.2" stroke-linejoin="round"/>
-        <polygon points="${cx + bodyHalfW},${bodyTopY + 12} ${cx + bodyHalfW + slvSpanX},${bodyTopY + slvDropY} ${cx + bodyHalfW + slvSpanX - slvCuffW},${bodyTopY + slvDropY + 16} ${cx + bodyHalfW},${bodyTopY + 62}"
-                 fill="#EFE5D5" stroke="#22362D" stroke-width="2.2" stroke-linejoin="round"/>
-
+        <polygon points="${cx - bodyHalfW},${bodyTopY + 12} ${cx - bodyHalfW - slvSpanX},${bodyTopY + slvDropY} ${cx - bodyHalfW - slvSpanX + slvCuffW},${bodyTopY + slvDropY + 16} ${cx - bodyHalfW},${bodyTopY + 62}" fill="#EFE5D5" stroke="#22362D" stroke-width="2.2" stroke-linejoin="round"/>
+        <polygon points="${cx + bodyHalfW},${bodyTopY + 12} ${cx + bodyHalfW + slvSpanX},${bodyTopY + slvDropY} ${cx + bodyHalfW + slvSpanX - slvCuffW},${bodyTopY + slvDropY + 16} ${cx + bodyHalfW},${bodyTopY + 62}" fill="#EFE5D5" stroke="#22362D" stroke-width="2.2" stroke-linejoin="round"/>
         <!-- Основное тело джемпера -->
-        <path d="M${cx - 26},${bodyTopY} L${cx - bodyHalfW},${bodyTopY + 12} L${cx - bodyHalfW},${bodyBotY} L${cx + bodyHalfW},${bodyBotY} L${cx + bodyHalfW},${bodyTopY + 12} L${cx + 26},${bodyTopY} Q${cx},${bodyTopY + 18} ${cx - 26},${bodyTopY} Z"
-              fill="#F7F2E9" stroke="#22362D" stroke-width="2.4" stroke-linejoin="round"/>
-
-        <!-- Росток спинки (пунктирная дуга выше горловины переда) -->
+        <path d="M${cx - 26},${bodyTopY} L${cx - bodyHalfW},${bodyTopY + 12} L${cx - bodyHalfW},${bodyBotY} L${cx + bodyHalfW},${bodyBotY} L${cx + bodyHalfW},${bodyTopY + 12} L${cx + 26},${bodyTopY} Q${cx},${bodyTopY + 18} ${cx - 26},${bodyTopY} Z" fill="#F7F2E9" stroke="#22362D" stroke-width="2.4" stroke-linejoin="round"/>
+        <!-- Росток спинки -->
         <path d="M${cx - 26},${bodyTopY} Q${cx},${bodyTopY - 12} ${cx + 26},${bodyTopY}" fill="none" stroke="#C4623E" stroke-width="2" stroke-dasharray="3,2"/>
         <text x="${cx}" y="${bodyTopY - 16}" text-anchor="middle" fill="#C4623E" font-size="10" font-weight="bold">Горловина ${d.neckCm} см + росток</text>
-
-        <!-- Конструктивные линии выбранного типа рукава -->
         ${constructionLines}
-
+        ${turnPointSvg}
         <!-- Резинка по низу -->
         <rect x="${cx - bodyHalfW}" y="${bodyBotY - 14}" width="${bodyHalfW * 2}" height="14" fill="#22362D" opacity="0.1"/>
-
-        <!-- Размерные линии чертежа -->
-        <!-- 1. Ширина изделия (1/2 ОГ) -->
+        <!-- Размерные линии -->
         <line x1="${cx - bodyHalfW}" y1="${bodyBotY + 18}" x2="${cx + bodyHalfW}" y2="${bodyBotY + 18}" stroke="#22362D" stroke-width="1.3"/>
         <line x1="${cx - bodyHalfW}" y1="${bodyBotY + 13}" x2="${cx - bodyHalfW}" y2="${bodyBotY + 23}" stroke="#22362D" stroke-width="1.3"/>
         <line x1="${cx + bodyHalfW}" y1="${bodyBotY + 13}" x2="${cx + bodyHalfW}" y2="${bodyBotY + 23}" stroke="#22362D" stroke-width="1.3"/>
         <rect x="${cx - 48}" y="${bodyBotY + 10}" width="96" height="16" rx="6" fill="#FDFBF7"/>
         <text x="${cx}" y="${bodyBotY + 21}" text-anchor="middle" fill="#22362D" font-size="11" font-weight="bold">Ширина: ${d.halfBodyCm} см</text>
-
-        <!-- 2. Общая длина джемпера -->
         <line x1="${cx}" y1="${bodyTopY + 14}" x2="${cx}" y2="${bodyBotY}" stroke="#853B20" stroke-width="1.2" stroke-dasharray="3,3"/>
         <rect x="${cx - 38}" y="${bodyTopY + bodyH / 2 - 10}" width="76" height="20" rx="7" fill="#22362D"/>
         <text x="${cx}" y="${bodyTopY + bodyH / 2 + 4}" text-anchor="middle" fill="#FDFBF7" font-size="11" font-weight="bold">Длина ${d.totalLenCm} см</text>
-
-        <!-- 3. Длина рукава и обхват верха -->
         <text x="${cx - bodyHalfW - slvSpanX / 2 - 8}" y="${bodyTopY + slvDropY / 2 - 6}" text-anchor="middle" fill="#22362D" font-size="10" font-weight="bold">Рукав</text>
         <text x="${cx - bodyHalfW - slvSpanX / 2 - 8}" y="${bodyTopY + slvDropY / 2 + 7}" text-anchor="middle" fill="#C4623E" font-size="11" font-weight="bold">${d.sleeveLenCm} см</text>
-
         <text x="${cx + bodyHalfW + slvSpanX / 2 + 12}" y="${bodyTopY + 34}" text-anchor="middle" fill="#22362D" font-size="10" font-weight="bold">Верх: ${d.upperArmCm} см</text>
         <text x="${cx + bodyHalfW + slvSpanX - 4}" y="${bodyTopY + slvDropY + 30}" text-anchor="middle" fill="#22362D" font-size="10">Низ: ${d.cuffCm} см</text>
+        ${legendSvg}
       `;
     }
-
     function renderJumperPatternSheet(d) {
       const host=document.getElementById('jmp-pattern-sheet');
       if(!host) return;
