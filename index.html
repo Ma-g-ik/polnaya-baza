@@ -3265,12 +3265,15 @@ const imgHtml = safePhoto
 
           return `
             <div class="p-4 rounded-2xl bg-cream-100 border border-cream-300 flex flex-col justify-between gap-3">
-              <div class="flex items-start gap-3">
+              <div class="flex items-start gap-3 min-w-0">
                 ${imgHtml}
-                <h4 class="font-serif text-lg font-bold text-forest-900 truncate">${escapeHtml(y.name)}</h4>
-...
-<div class="text-xs text-forest-700 truncate">${escapeHtml(y.comp)}</div>
-<div class="text-[11px] text-terracotta-600 font-medium mt-0.5">${escapeHtml(y.color)} • ${Number(y.meterage) || 0} м/100г</div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-start justify-between gap-2 min-w-0">
+                    <h4 class="font-serif text-lg font-bold text-forest-900 break-words min-w-0">${escapeHtml(y.name)}</h4>
+                    <button onclick="deleteYarn(${Number(y.id)})" class="shrink-0 text-forest-700/50 hover:text-red-600" aria-label="Удалить пряжу">✕</button>
+                  </div>
+                  <div class="text-xs text-forest-700 break-words">${escapeHtml(y.comp)}</div>
+                  <div class="text-[11px] text-terracotta-600 font-medium mt-0.5 break-words">${escapeHtml(y.color)} • ${Number(y.meterage) || 0} м/100г</div>
                 </div>
               </div>
               <div class="pt-2 border-t border-cream-200 flex items-center justify-between">
