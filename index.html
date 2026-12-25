@@ -942,10 +942,33 @@
                 <button onclick="resizeChartGrid()" class="px-2.5 py-1 rounded-lg bg-cream-200 hover:bg-cream-300 text-xs font-semibold">Применить</button>
                 <button onclick="clearChartGrid()" class="px-2.5 py-1 rounded-lg bg-cream-200 hover:bg-red-100 text-red-700 text-xs font-semibold">Очистить</button>
                 <button onclick="exportChartPNG()" class="px-3 py-1 rounded-lg bg-forest-800 text-cream-50 text-xs font-semibold hover:bg-forest-900">Скачать PNG + Легенду</button>
+                <button onclick="undoChart()" class="px-2.5 py-1 rounded-lg bg-cream-200 text-xs font-semibold">↶ Отменить</button>
+                <button onclick="redoChart()" class="px-2.5 py-1 rounded-lg bg-cream-200 text-xs font-semibold">↷ Повторить</button>
+                <button onclick="saveChartProject()" class="px-2.5 py-1 rounded-lg bg-cream-200 text-xs font-semibold">Сохранить</button>
+                <button onclick="exportChartProject()" class="px-2.5 py-1 rounded-lg bg-cream-200 text-xs font-semibold">Экспорт JSON</button>
+                <label class="px-2.5 py-1 rounded-lg bg-cream-200 text-xs font-semibold cursor-pointer">Импорт JSON<input type="file" accept=".json,application/json" onchange="importChartProject(event)" class="hidden"></label>
               </div>
             </div>
 
-            <!-- Ряд 2: Инструменты Ажура и Кос/Аранов -->
+            <div class="bg-white/70 p-3 rounded-xl border border-cream-300 space-y-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <b class="text-xs">Инструменты:</b>
+                  <button onclick="selectChartTool('brush')" id="chart-tool-brush" class="px-2.5 py-1.5 rounded-lg bg-forest-800 text-white text-xs">Кисть</button>
+                  <button onclick="selectChartTool('eraser')" id="chart-tool-eraser" class="px-2.5 py-1.5 rounded-lg bg-cream-200 text-xs">Ластик</button>
+                  <button onclick="selectChartTool('fill')" id="chart-tool-fill" class="px-2.5 py-1.5 rounded-lg bg-cream-200 text-xs">Заливка</button>
+                  <button onclick="selectChartTool('line')" id="chart-tool-line" class="px-2.5 py-1.5 rounded-lg bg-cream-200 text-xs">Линия</button>
+                  <button onclick="selectChartTool('rect')" id="chart-tool-rect" class="px-2.5 py-1.5 rounded-lg bg-cream-200 text-xs">Прямоугольник</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <b class="text-xs">Слои:</b><select id="chart-layer-select" onchange="switchChartLayer(this.value)" class="text-xs rounded-lg border border-cream-300 px-2 py-1"></select>
+                  <button onclick="addChartLayer()" class="px-2 py-1 rounded-lg bg-cream-200 text-xs">+ Слой</button>
+                  <button onclick="renameChartLayer()" class="px-2 py-1 rounded-lg bg-cream-200 text-xs">Имя</button>
+                  <button onclick="toggleChartLayerVisibility()" class="px-2 py-1 rounded-lg bg-cream-200 text-xs">Видимость</button>
+                  <button onclick="deleteChartLayer()" class="px-2 py-1 rounded-lg bg-red-100 text-red-700 text-xs">Удалить</button>
+                  <span id="chart-layer-status" class="text-[11px]"></span>
+                </div>
+              </div>
+              <!-- Ряд 2: Инструменты Ажура и Кос/Аранов -->
             <div id="lace-cables-toolbar" class="bg-cream-100 p-3.5 rounded-2xl border border-cream-300 space-y-3">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
@@ -1588,7 +1611,7 @@ function escapeHtml(value) {
     clearTimeout(cloudSaveTimer);
     cloudSaveTimer = setTimeout(async () => {
       if (!currentUser) return; // защита от race при signOut
-      const payload = { workshop: appState.workshop, stash: appState.stash, projects: appState.projects };
+      const payload = { workshop: appState.workshop, stash: appState.stash, projects: appState.projects, chart: (()=>{try{return JSON.parse(localStorage.getItem(CHART_STORAGE_KEY)||'null')}catch(e){return null}})() };
       const { error } = await supabaseClient
         .from('user_app_data')
         .upsert({ user_id: currentUser.id, data: payload, updated_at: new Date().toISOString() });
@@ -1897,12 +1920,13 @@ function escapeHtml(value) {
       if (settings?.value) { const v=settings.value; appState.subscription.freeMaxGrid=v.free_max_grid ?? appState.subscription.freeMaxGrid; appState.subscription.freeMaxColors=v.free_max_colors ?? appState.subscription.freeMaxColors; appState.subscription.lockCables=v.lock_cables ?? appState.subscription.lockCables; appState.subscription.lockExport=v.lock_export ?? appState.subscription.lockExport; }
       if (cloudRow?.data) {
         const d=cloudRow.data;
+        if (d.chart) { try { restoreChartSnapshot(JSON.stringify(d.chart)); localStorage.setItem(CHART_STORAGE_KEY,JSON.stringify(d.chart)); } catch(e) { console.warn('Не удалось загрузить схему из облака:',e); } }
         if (d.workshop) appState.workshop={...appState.workshop,...d.workshop};
         if (Array.isArray(d.stash)) appState.stash=d.stash;
         if (Array.isArray(d.projects)) appState.projects=d.projects;
         try { localStorage.setItem(STORAGE_KEY,JSON.stringify(appState)); } catch(e) { console.warn(e); }
       } else {
-        const initial={workshop:appState.workshop,stash:appState.stash,projects:appState.projects};
+        const initial={workshop:appState.workshop,stash:appState.stash,projects:appState.projects,chart:(()=>{try{return JSON.parse(localStorage.getItem(CHART_STORAGE_KEY)||'null')}catch(e){return null}})()};
         const {error:uploadError}=await supabaseClient.from('user_app_data').upsert({user_id:currentUser.id,data:initial});
         if(uploadError) console.warn('Не удалось создать облачную копию:',uploadError.message);
       }
@@ -2736,7 +2760,7 @@ function escapeHtml(value) {
       chartRows = newRows;
       chartGrid = nextGrid;
       chartCableStrokes = chartCableStrokes.filter(s => s.row < chartRows && (s.col + s.span) <= chartCols);
-      renderChartCanvas();
+      syncActiveChartLayer(); pushChartHistory(); renderChartCanvas(); saveChartProject(false);
     }
 
     function clearChartGrid() {
@@ -2744,7 +2768,7 @@ function escapeHtml(value) {
         Array.from({ length: chartCols }, () => createEmptyCell('#FFFFFF', null))
       );
       chartCableStrokes = [];
-      renderChartCanvas();
+      syncActiveChartLayer(); pushChartHistory(); renderChartCanvas(); saveChartProject(false);
     }
 
     // Демо-шаблон: классический аран + ажурная дорожка
@@ -2925,9 +2949,50 @@ function escapeHtml(value) {
       ctx.restore();
     }
 
+
+    // Расширенный редактор схем: слои, история, инструменты и файлы проекта.
+    let chartTool='brush', chartShapeStart=null, chartShapeEnd=null;
+    let chartLayers=[{id:'layer-1',name:'Основной',visible:true,grid:chartGrid,cables:chartCableStrokes}];
+    let activeChartLayerId='layer-1', chartUndoStack=[], chartRedoStack=[];
+    const CHART_STORAGE_KEY='polnaya_baza_chart_project_v1', CHART_HISTORY_LIMIT=60;
+    function syncActiveChartLayer(){const x=chartLayers.find(v=>v.id===activeChartLayerId);if(x){x.grid=chartGrid;x.cables=chartCableStrokes;}}
+    function chartSnapshot(){syncActiveChartLayer();return JSON.stringify({cols:chartCols,rows:chartRows,mode:chartMode,color:currentChartColor,active:activeChartLayerId,layers:chartLayers});}
+    function pushChartHistory(){const x=chartSnapshot();if(chartUndoStack.at(-1)!==x)chartUndoStack.push(x);if(chartUndoStack.length>CHART_HISTORY_LIMIT)chartUndoStack.shift();chartRedoStack=[];}
+    function restoreChartSnapshot(raw){
+      const d=JSON.parse(raw);if(!d||!Array.isArray(d.layers)||!d.layers.length)throw new Error('Некорректная схема');
+      chartCols=Math.max(6,Math.min(80,Number(d.cols)||24));chartRows=Math.max(6,Math.min(80,Number(d.rows)||20));
+      chartLayers=d.layers.slice(0,20).map((l,i)=>({id:String(l.id||'layer-'+i),name:String(l.name||'Слой '+(i+1)).slice(0,40),visible:l.visible!==false,
+        grid:Array.from({length:chartRows},(_,r)=>Array.from({length:chartCols},(_,c)=>{const v=l.grid?.[r]?.[c]||{};return{color:typeof v.color==='string'&&/^#[0-9a-f]{6}$/i.test(v.color)?v.color:null,sym:typeof v.sym==='string'&&STITCH_META[v.sym]?v.sym:null};})),
+        cables:Array.isArray(l.cables)?l.cables.filter(v=>Number.isInteger(v.row)&&v.row>=0&&v.row<chartRows&&Number.isInteger(v.col)&&v.col>=0&&Number.isInteger(v.span)&&[2,4,6,8].includes(v.span)&&v.col+v.span<=chartCols&&['left','right'].includes(v.dir)):[]}));
+      activeChartLayerId=chartLayers.some(v=>v.id===d.active)?d.active:chartLayers[0].id;
+      const a=chartLayers.find(v=>v.id===activeChartLayerId);chartGrid=a.grid;chartCableStrokes=a.cables;
+      chartMode=['jacquard','filet','lace_cables'].includes(d.mode)?d.mode:'jacquard';
+      currentChartColor=/^#[0-9a-f]{6}$/i.test(d.color||'')?d.color:'#22362D';
+      document.getElementById('chart-cols').value=chartCols;document.getElementById('chart-rows').value=chartRows;
+      renderChartLayerControls();renderChartCanvas();
+    }
+    function undoChart(){if(!chartUndoStack.length)return showToast('Нет действий для отмены.');chartRedoStack.push(chartSnapshot());restoreChartSnapshot(chartUndoStack.pop());saveChartProject(false);}
+    function redoChart(){if(!chartRedoStack.length)return showToast('Нет действий для повтора.');chartUndoStack.push(chartSnapshot());restoreChartSnapshot(chartRedoStack.pop());saveChartProject(false);}
+    function selectChartTool(t){chartTool=t;document.querySelectorAll('[id^="chart-tool-"]').forEach(b=>{const on=b.id==='chart-tool-'+t;b.classList.toggle('bg-forest-800',on);b.classList.toggle('text-white',on);b.classList.toggle('bg-cream-200',!on);});}
+    function renderChartLayerControls(){const el=document.getElementById('chart-layer-select');if(!el)return;el.innerHTML=chartLayers.map(l=>'<option value="'+l.id+'">'+(l.visible?'● ':'○ ')+String(l.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</option>').join('');el.value=activeChartLayerId;const a=chartLayers.find(v=>v.id===activeChartLayerId);const st=document.getElementById('chart-layer-status');if(st)st.textContent=(a?.visible?'Виден':'Скрыт')+' · '+chartLayers.length+' сл.';}
+    function switchChartLayer(id){syncActiveChartLayer();const a=chartLayers.find(v=>v.id===id);if(!a)return;activeChartLayerId=id;chartGrid=a.grid;chartCableStrokes=a.cables;renderChartLayerControls();renderChartCanvas();}
+    function addChartLayer(){syncActiveChartLayer();pushChartHistory();const id='layer-'+Date.now();const a={id,name:'Слой '+(chartLayers.length+1),visible:true,grid:Array.from({length:chartRows},()=>Array.from({length:chartCols},()=>createEmptyCell(null,null))),cables:[]};chartLayers.push(a);activeChartLayerId=id;chartGrid=a.grid;chartCableStrokes=a.cables;renderChartLayerControls();renderChartCanvas();saveChartProject(false);}
+    function renameChartLayer(){const a=chartLayers.find(v=>v.id===activeChartLayerId);if(!a)return;const n=prompt('Название слоя:',a.name);if(n?.trim()){pushChartHistory();a.name=n.trim().slice(0,40);renderChartLayerControls();saveChartProject(false);}}
+    function toggleChartLayerVisibility(){const a=chartLayers.find(v=>v.id===activeChartLayerId);if(!a)return;pushChartHistory();a.visible=!a.visible;if(!chartLayers.some(v=>v.visible))a.visible=true;renderChartLayerControls();renderChartCanvas();saveChartProject(false);}
+    function deleteChartLayer(){if(chartLayers.length<2)return showToast('Нельзя удалить последний слой.');const i=chartLayers.findIndex(v=>v.id===activeChartLayerId);if(i<0||!confirm('Удалить выбранный слой?'))return;pushChartHistory();chartLayers.splice(i,1);const a=chartLayers[Math.max(0,i-1)];activeChartLayerId=a.id;chartGrid=a.grid;chartCableStrokes=a.cables;renderChartLayerControls();renderChartCanvas();saveChartProject(false);}
+    function saveChartProject(notify=true){syncActiveChartLayer();const d={version:1,cols:chartCols,rows:chartRows,mode:chartMode,color:currentChartColor,active:activeChartLayerId,layers:chartLayers};try{localStorage.setItem(CHART_STORAGE_KEY,JSON.stringify(d));}catch(e){showToast('Не удалось сохранить схему: хранилище переполнено.','error');return;}if(cloudSyncReady&&supabaseClient&&currentUser){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(async()=>{if(!currentUser)return;const{error}=await supabaseClient.from('user_app_data').upsert({user_id:currentUser.id,data:{workshop:appState.workshop,stash:appState.stash,projects:appState.projects,chart:d},updated_at:new Date().toISOString()});if(error)console.warn('Ошибка облачного сохранения схемы:',error.message);},800);}if(notify)showToast('Схема сохранена.','success');}
+    function exportChartProject(){syncActiveChartLayer();const d={app:'Полная база',type:'knitting-chart',version:1,cols:chartCols,rows:chartRows,mode:chartMode,color:currentChartColor,active:activeChartLayerId,layers:chartLayers};const u=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='shema-vyazaniya-project.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(u);}
+    function importChartProject(e){const f=e.target.files?.[0];if(!f)return;if(f.size>2*1024*1024){showToast('Файл схемы больше 2 МБ.','error');e.target.value='';return;}const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.type!=='knitting-chart'||d.version!==1)throw new Error('Формат файла не поддерживается');pushChartHistory();restoreChartSnapshot(JSON.stringify(d));saveChartProject(false);showToast('Схема импортирована.','success');}catch(x){showToast('Ошибка импорта: '+x.message,'error');}e.target.value='';};r.onerror=()=>{showToast('Не удалось прочитать файл.','error');e.target.value='';};r.readAsText(f);}
+    function getChartCellPoint(x,y){const el=document.getElementById('knitting-chart-canvas');if(!el)return null;const b=el.getBoundingClientRect(),ratio=Math.max(1,window.devicePixelRatio||1),px=(x-b.left)*(el.width/ratio/b.width),py=(y-b.top)*(el.height/ratio/b.height),d=getCellDimensions(),c=Math.floor((px-d.marginLeft)/d.cellW),r=Math.floor((py-d.marginTop)/d.cellH);return r>=0&&r<chartRows&&c>=0&&c<chartCols?{r,c}:null;}
+    function getCompositeChartCell(r,c){let out={color:'#FFFFFF',sym:null};chartLayers.forEach(l=>{if(!l.visible)return;const v=l.grid?.[r]?.[c];if(v){if(v.color)out.color=v.color;if(v.sym)out.sym=v.sym;}});return out;}
+    function floodFillChart(r,c){const old=chartGrid[r][c],next={color:currentStitchTool==='color'?currentChartColor:old.color,sym:currentStitchTool==='color'?old.sym:currentStitchTool};const key=v=>(v.color||'')+'|'+(v.sym||'');if(key(old)===key(next))return;const stack=[[r,c]],seen=new Set();while(stack.length){const[p,q]=stack.pop(),id=p+':'+q;if(seen.has(id)||key(chartGrid[p][q])!==key(old))continue;seen.add(id);chartGrid[p][q]={...next};if(p>0)stack.push([p-1,q]);if(p<chartRows-1)stack.push([p+1,q]);if(q>0)stack.push([p,q-1]);if(q<chartCols-1)stack.push([p,q+1]);}}
+    function applyChartShape(end){if(!chartShapeStart||!end)return;const a=chartShapeStart,b=end,pts=[];if(chartTool==='line'){let x=a.c,y=a.r,dx=Math.abs(b.c-x),sx=x<b.c?1:-1,dy=-Math.abs(b.r-y),sy=y<b.r?1:-1,err=dx+dy;while(true){pts.push([y,x]);if(x===b.c&&y===b.r)break;const e=2*err;if(e>=dy){err+=dy;x+=sx;}if(e<=dx){err+=dx;y+=sy;}}}else{for(let r=Math.min(a.r,b.r);r<=Math.max(a.r,b.r);r++)for(let c=Math.min(a.c,b.c);c<=Math.max(a.c,b.c);c++)if(r===Math.min(a.r,b.r)||r===Math.max(a.r,b.r)||c===Math.min(a.c,b.c)||c===Math.max(a.c,b.c))pts.push([r,c]);}pts.forEach(([r,c])=>{chartGrid[r][c].color=currentChartColor;if(currentStitchTool!=='color')chartGrid[r][c].sym=currentStitchTool;});chartShapeStart=null;chartShapeEnd=null;renderChartCanvas();saveChartProject(false);}
+    function initChartProject(){try{const raw=localStorage.getItem(CHART_STORAGE_KEY);if(raw)restoreChartSnapshot(raw);}catch(e){console.warn('Не удалось загрузить схему:',e);}renderChartLayerControls();selectChartTool('brush');}
+
     function renderChartCanvas() {
       const canvas = document.getElementById('knitting-chart-canvas');
       if (!canvas) return;
+      syncActiveChartLayer();
       const ctx = canvas.getContext('2d');
       const { cellW, cellH, marginLeft, marginBottom, marginTop, marginRight } = getCellDimensions();
       const locale = document.getElementById('symbol-locale')?.value || 'ru';
@@ -2951,7 +3016,7 @@ function escapeHtml(value) {
         for (let c = 0; c < chartCols; c++) {
           const x = marginLeft + c * cellW;
           const y = marginTop + r * cellH;
-          const cell = chartGrid[r][c];
+          const cell = getCompositeChartCell(r, c);
 
           ctx.fillStyle = cell.color || '#FFFFFF';
           ctx.fillRect(x, y, cellW, cellH);
@@ -2996,9 +3061,7 @@ function escapeHtml(value) {
       }
 
       // 3. Поверх сетки рисуем блоки кос и аранов
-      chartCableStrokes.forEach(cable => {
-        drawCableBlock(ctx, cable, marginLeft, marginTop, cellW, cellH, locale);
-      });
+      chartLayers.filter(layer => layer.visible).forEach(layer => layer.cables.forEach(cable => drawCableBlock(ctx, cable, marginLeft, marginTop, cellW, cellH, locale)));
 
       // 4. Нумерация рядов (снизу вверх) и петель (справа налево, как при вязании)
       ctx.fillStyle = '#22362D';
@@ -3022,56 +3085,16 @@ function escapeHtml(value) {
       }
     }
 
-    function applyChartToolAt(clientX, clientY, isSingleClick = false) {
-      const canvas = document.getElementById('knitting-chart-canvas');
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      const pixelRatio = Math.max(1, window.devicePixelRatio || 1);
-      const logicalWidth = canvas.width / pixelRatio;
-      const logicalHeight = canvas.height / pixelRatio;
-      const px = (clientX - rect.left) * (logicalWidth / rect.width);
-      const py = (clientY - rect.top) * (logicalHeight / rect.height);
-
-      const { cellW, cellH, marginLeft, marginTop } = getCellDimensions();
-      const c = Math.floor((px - marginLeft) / cellW);
-      const r = Math.floor((py - marginTop) / cellH);
-
-      if (r < 0 || r >= chartRows || c < 0 || c >= chartCols) return;
-
-      // Если выбран штамп косы или арана
-      if (CABLE_CONFIG[currentStitchTool]) {
-        if (!isSingleClick) return;
-        const cfg = CABLE_CONFIG[currentStitchTool];
-        const startCol = Math.min(c, chartCols - cfg.span);
-        if (startCol < 0) return;
-
-        // Удаляем пересекающиеся косы в этом же ряду, если кликнули повторно
-        const existingIdx = chartCableStrokes.findIndex(s => s.row === r && s.col === startCol && s.span === cfg.span && s.dir === cfg.dir);
-        if (existingIdx >= 0) {
-          chartCableStrokes.splice(existingIdx, 1);
-        } else {
-          chartCableStrokes = chartCableStrokes.filter(s => !(s.row === r && !(s.col + s.span <= startCol || startCol + cfg.span <= s.col)));
-          chartCableStrokes.push({ row: r, col: startCol, span: cfg.span, dir: cfg.dir });
-        }
-        renderChartCanvas();
-        return;
-      }
-
-      // Обычная кисть цвета, ажура или стирания символа
-      if (currentStitchTool === 'color') {
-        if (chartMode === 'filet') {
-          chartGrid[r][c].color = chartGrid[r][c].color === '#FFFFFF' ? '#22362D' : '#FFFFFF';
-        } else {
-          chartGrid[r][c].color = currentChartColor;
-        }
-      } else if (currentStitchTool === 'erase_sym') {
-        chartGrid[r][c].sym = null;
-        chartCableStrokes = chartCableStrokes.filter(s => !(s.row === r && c >= s.col && c < s.col + s.span));
-      } else {
-        chartGrid[r][c].sym = currentStitchTool;
-      }
-
-      renderChartCanvas();
+    function applyChartToolAt(clientX,clientY,isSingleClick=false){
+      const p=getChartCellPoint(clientX,clientY);if(!p)return;const{r,c}=p;if(isSingleClick)pushChartHistory();
+      if(chartTool==='line'||chartTool==='rect'){if(isSingleClick){chartShapeStart=p;chartShapeEnd=p;}else chartShapeEnd=p;return;}
+      if(chartTool==='fill'){floodFillChart(r,c);renderChartCanvas();saveChartProject(false);return;}
+      if(CABLE_CONFIG[currentStitchTool]&&chartTool==='brush'){if(!isSingleClick)return;const cfg=CABLE_CONFIG[currentStitchTool],col=Math.min(c,chartCols-cfg.span);if(col<0)return;const i=chartCableStrokes.findIndex(v=>v.row===r&&v.col===col&&v.span===cfg.span&&v.dir===cfg.dir);if(i>=0)chartCableStrokes.splice(i,1);else{chartCableStrokes=chartCableStrokes.filter(v=>!(v.row===r&&!(v.col+v.span<=col||col+cfg.span<=v.col)));chartCableStrokes.push({row:r,col,span:cfg.span,dir:cfg.dir});}renderChartCanvas();saveChartProject(false);return;}
+      if(chartTool==='eraser')chartGrid[r][c]={color:null,sym:null};
+      else if(currentStitchTool==='color')chartGrid[r][c].color=chartMode==='filet'?(chartGrid[r][c].color==='#FFFFFF'?'#22362D':'#FFFFFF'):currentChartColor;
+      else if(currentStitchTool==='erase_sym'){chartGrid[r][c].sym=null;chartCableStrokes=chartCableStrokes.filter(v=>!(v.row===r&&c>=v.col&&c<v.col+v.span));}
+      else chartGrid[r][c].sym=currentStitchTool;
+      renderChartCanvas();saveChartProject(false);
     }
 
     function exportChartPNG() {
@@ -4105,7 +4128,7 @@ const imgHtml = safePhoto
       calcHat();
       calcSocksMittens();
 
-      renderChartCanvas();
+      initChartProject();
       filterDictionary();
 
       renderStash();
@@ -4123,6 +4146,7 @@ const imgHtml = safePhoto
           if (isDrawingChart) applyChartToolAt(e.clientX, e.clientY, false);
         });
         window.addEventListener('mouseup', () => {
+          if(chartShapeStart)applyChartShape(chartShapeEnd||chartShapeStart);
           isDrawingChart = false;
         });
 
@@ -4142,6 +4166,7 @@ const imgHtml = safePhoto
         }, { passive: false });
 
         chartCanvas.addEventListener('touchend', () => {
+          if(chartShapeStart)applyChartShape(chartShapeEnd||chartShapeStart);
           isDrawingChart = false;
         });
       }
