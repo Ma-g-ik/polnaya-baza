@@ -195,7 +195,7 @@
 <div id="account-bar" class="bg-cream-100 border border-cream-300 rounded-2xl p-4 text-xs flex flex-col gap-3">
   <div class="flex items-center justify-between gap-3">
     <b id="account-status" class="text-forest-900">Гостевой режим</b>
-    <span id="wallet-balance" class="font-bold text-terracotta-600">0 ₽</span>
+    <span id="wallet-balance" class="font-bold text-terracotta-600">0,00 ₽</span>
   </div>
 
   <div id="account-email" class="text-forest-700 break-words">
@@ -2322,7 +2322,7 @@ function escapeHtml(value) {
       if (ratioEl) ratioEl.textContent = `${ratio.toFixed(2)} (Ш/В)`;
       if (resStsEl) resStsEl.textContent = `${roundedSts} петель`;
       if (resStsNoteEl) resStsNoteEl.textContent = `Точно: ${exactSts.toFixed(1)} п. (кратность ${mult}, +2 кром. = ${roundedSts + 2} п.)`;
-      if (resRowsEl) resRowsEl.textContent = `${totalRows} рядов`;
+      if (resRowsEl) resRowsEl.textContent = `${totalRows} ${pluralizeRu(totalRows, 'ряд', 'ряда', 'рядов')}`;
     }
 
     function applyGaugeToConstructors() {
@@ -2421,7 +2421,7 @@ function escapeHtml(value) {
         const perStep = isIncrease ? 2 : -2;
         const interval = Math.max(1, Math.floor(totalRows / stepsCount));
         if (instrEl) {
-          instrEl.innerHTML = `На участке <b>${totalRows} рядов</b> нужно изменить число петель с <b>${start}</b> на <b>${end}</b> (${isIncrease ? '+' : '-'}${absDiff} п.):<br>` +
+          instrEl.innerHTML = `На участке <b>${totalRows} ${pluralizeRu(totalRows, 'ряд', 'ряда', 'рядов')}</b> нужно изменить число петель с <b>${start}</b> на <b>${end}</b> (${isIncrease ? '+' : '-'}${absDiff} п.):<br>` +
             `Выполняйте по <b>${Math.abs(perStep)} п.</b> (${isIncrease ? 'прибавки' : 'убавки'} с двух сторон) примерно <b>каждый ${interval}-й ряд</b> (всего ~${stepsCount} раз).`;
         }
 
@@ -2484,7 +2484,7 @@ function escapeHtml(value) {
         summaryEl.innerHTML = `
           <div><strong>Набор на горловину:</strong> ${totalNeckSts} п. (4 регланные линии по ${lineSts} п.).</div>
           <div><strong>Распределение:</strong> Спинка — <b>${backSts} п.</b>, Перед — <b>${frontSts} п.</b>, Рукава — по <b>${sleeveSts} п.</b></div>
-          <div><strong>Росток (${shortCm} см ≈ ${shortRows} укороч. рядов):</strong> ${turns} точек разворота на каждом рукаве с шагом ~${stepSts} п., захватывая регланные линии и край спинки.</div>
+          <div><strong>Росток (${shortCm} см ≈ ${shortRows} укороч. рядов):</strong> ${turns} ${pluralizeRu(turns, 'точка', 'точки', 'точек')} разворота на каждом рукаве с шагом ~${stepSts} п., захватывая регланные линии и край спинки.</div>
         `;
       }
 
@@ -2510,6 +2510,15 @@ function escapeHtml(value) {
       }
     }
 
+    function pluralizeRu(value, one, few, many) {
+      const n = Math.abs(Number(value)) % 100;
+      const last = n % 10;
+      if (n > 10 && n < 20) return many;
+      if (last > 1 && last < 5) return few;
+      if (last === 1) return one;
+      return many;
+    }
+
     function calcHat() {
       const headCm = Math.max(35, parseFloat(document.getElementById('hat-head')?.value) || 56);
       const easePct = Math.max(0, Math.min(40, parseFloat(document.getElementById('hat-ease')?.value) || 15));
@@ -2530,7 +2539,7 @@ function escapeHtml(value) {
       if (instrEl) {
         instrEl.innerHTML = `
           <div><strong>Набрать:</strong> <b>${castOnSts} п.</b> (по ${perWedge} п. на ${wedges} клиньев, с учетом усадки −${easePct}%).</div>
-          <div><strong>Тело шапки:</strong> ~<b>${bodyRows} рядов</b> вверх до начала макушки (всего ~${totalRows} рядов).</div>
+          <div><strong>Тело шапки:</strong> ~<b>${bodyRows} ${pluralizeRu(bodyRows, 'ряд', 'ряда', 'рядов')}</b> вверх до начала макушки (всего ~${totalRows} ${pluralizeRu(totalRows, 'ряд', 'ряда', 'рядов')}).</div>
           <div><strong>Макушка:</strong> убавлять по ${wedges} п. в каждом 2-м ряду (останется ${wedges} п., стянуть нитью).</div>
         `;
       }
@@ -2543,7 +2552,7 @@ function escapeHtml(value) {
           <rect x="96" y="205" width="208" height="34" rx="8" fill="#C4623E" opacity="0.2" stroke="#C4623E" stroke-width="2"/>
           <line x1="200" y1="55" x2="200" y2="239" stroke="#E0A458" stroke-width="1.5" stroke-dasharray="4,3"/>
           <text x="200" y="42" text-anchor="middle" fill="#22362D" font-size="12" font-weight="bold">Макушка: ${wedges} клиньев</text>
-          <text x="200" y="140" text-anchor="middle" fill="#22362D" font-size="14" font-weight="bold">~${totalRows} рядов (${heightCm} см)</text>
+          <text x="200" y="140" text-anchor="middle" fill="#22362D" font-size="14" font-weight="bold">~${totalRows} ${pluralizeRu(totalRows, 'ряд', 'ряда', 'рядов')} (${heightCm} см)</text>
           <text x="200" y="226" text-anchor="middle" fill="#853B20" font-size="12" font-weight="bold">Набор: ${castOnSts} п.</text>
         `;
       }
@@ -2922,7 +2931,8 @@ function escapeHtml(value) {
         ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.moveTo(x + halfW * 0.45, yBot);
-        ctx.lineTo(x + totalW - halfW * 0.45, yTop);        ctx.stroke();
+        ctx.lineTo(x + totalW - halfW * 0.45, yTop);
+        ctx.stroke();
       }
 
       // Мини-метка ширины косы для широких аранов (6 и 8 петель)
@@ -3896,14 +3906,18 @@ const imgHtml = safePhoto
         const yokeRows = Math.max(1, Math.round(m.yokeDepthCm * rg));
         const interval = incRounds ? Math.max(2, Math.floor(yokeRows / incRounds / 2) * 2) : 0;
         metrics = [['Горловина',m.neckSts+' п.'],['Старт рукава',sleeve0+' п.'],['Старт спинки / переда',back0+' / '+front0+' п.'],['Круги прибавок',incRounds],['Прибавка за круг','+8 п.'],['Глубина кокетки',round(m.yokeDepthCm)+' см · '+yokeRows+' р.']];
-        for(let i=1;i<=incRounds;i++) steps.push('Круг прибавок '+i+': по 1 п. до и после каждой из 4 регланных линий; на каждом рукаве станет '+(sleeve0+i*2)+' п.');
-        notes = ['Начальное распределение: спинка '+back0+' п., перед '+front0+' п., рукава по '+sleeve0+' п., четыре линии по '+line+' п.','Один круг прибавок даёт +8 петель суммарно и +2 петли каждому рукаву.','Для достижения расчётной ширины рукава '+m.upperArmSts+' п. требуется около '+incRounds+' кругов прибавок. Распределите их по '+yokeRows+' рядам кокетки (ориентир шага '+interval+' р.).','Росток '+round(m.backNeckRaiseCm)+' см ≈ '+m.shortRowsCount+' рядов; точки разворота распределяйте симметрично по фактическим петлям спинки и рукавов.'];
+        for (let i = 1; i <= incRounds; i++) {
+          steps.push('Круг прибавок ' + i + ': по 1 п. до и после каждой из 4 регланных линий; на каждом рукаве станет ' + (sleeve0 + i * 2) + ' п.');
+        }
+        notes = ['Начальное распределение: спинка '+back0+' п., перед '+front0+' п., рукава по '+sleeve0+' п., четыре линии по '+line+' п.','Один круг прибавок даёт +8 петель суммарно и +2 петли каждому рукаву.','Для достижения расчётной ширины рукава '+m.upperArmSts+' п. требуется около '+incRounds+' кругов прибавок. Распределите их по '+yokeRows+' рядам кокетки (ориентир шага '+interval+' р.).','Росток '+round(m.backNeckRaiseCm)+' см ≈ '+m.shortRowsCount+' '+pluralizeRu(m.shortRowsCount, 'ряд', 'ряда', 'рядов')+'; точки разворота распределяйте симметрично по фактическим петлям спинки и рукавов.'];
         drawing = '<rect x="390" y="95" width="420" height="510" rx="150" fill="#F7F2E9" stroke="#22362D" stroke-width="5"/><path d="M390 205 L180 95 L90 570 M810 205 L1020 95 L1110 570 M390 495 L180 605 M810 495 L1020 605" fill="none" stroke="#22362D" stroke-width="5"/><path d="M390 205 L180 95 M810 205 L1020 95 M390 495 L180 605 M810 495 L1020 605" fill="none" stroke="#C4623E" stroke-width="10"/><path d="M420 255H780 M420 285H780 M420 315H780" stroke="#27734F" stroke-width="4" stroke-dasharray="9 9"/><text x="600" y="165" text-anchor="middle" fill="#22362D" font-size="27" font-weight="700">ГОРЛОВИНА · '+m.neckSts+' п.</text><text x="600" y="365" text-anchor="middle" fill="#22362D" font-size="30" font-weight="700">СПИНКА</text><text x="600" y="410" text-anchor="middle" fill="#27734F" font-size="23">+2 п. у каждой линии</text><text x="125" y="340" text-anchor="middle" fill="#C4623E" font-size="23">РУКАВ</text><text x="1075" y="340" text-anchor="middle" fill="#C4623E" font-size="23">РУКАВ</text><text x="600" y="555" text-anchor="middle" fill="#22362D" font-size="22">ПЕРЕД · расчётное распределение</text>';
       } else if (type === 'dropped') {
         const armRows = Math.round(m.yokeDepthCm * rg), dec = Math.max(0,Math.floor((m.upperArmSts-m.cuffSts)/2));
         const sleeveRows = Math.round(m.sleeveLenCm*rg), interval = dec ? Math.max(2,Math.floor(sleeveRows/dec/2)*2) : 0;
         metrics = [['Половина детали',m.halfBodySts+' п.'],['Плечо',Math.round(m.shoulder*g)+' п.'],['Глубина проймы',round(m.yokeDepthCm)+' см · '+armRows+' р.'],['Рукав у проймы',m.upperArmSts+' п.'],['Манжета',m.cuffSts+' п.'],['Парные убавки',dec+' раз · шаг ~'+interval+' р.']];
-        for(let i=1;i<=dec;i++) steps.push('Убавочный ряд '+i+': убавить по 1 п. в начале и конце ряда (−2 п.); ориентир — каждый '+interval+'-й ряд.');
+        for (let i = 1; i <= dec; i++) {
+          steps.push('Убавочный ряд ' + i + ': убавить по 1 п. в начале и конце ряда (−2 п.); ориентир — каждый ' + interval + '-й ряд.');
+        }
         notes = ['Спущенное плечо строится из прямых деталей с опущенной линией плеча; величину спуска нужно сверить с меркой и желаемой посадкой.','Расчётная глубина проймы '+round(m.yokeDepthCm)+' см ≈ '+armRows+' рядов.','От верхней ширины рукава '+m.upperArmSts+' п. до манжеты '+m.cuffSts+' п. рассчитано '+dec+' парных убавок.','Ширину рукава, длину спуска и глубину проймы проверьте по меркам: одна только плотность не определяет посадку.'];
         drawing = '<path d="M250 115H950V600H250Z" fill="#F7F2E9" stroke="#22362D" stroke-width="5"/><path d="M250 115V250Q250 300 330 300H870Q950 300 950 250V115" fill="none" stroke="#C4623E" stroke-width="9"/><path d="M330 300V600M870 300V600" stroke="#22362D" stroke-width="4" stroke-dasharray="12 9"/><path d="M330 300L250 520H950L870 300" fill="#E0A458" opacity=".18" stroke="#27734F" stroke-width="5"/><text x="600" y="210" text-anchor="middle" fill="#22362D" font-size="32" font-weight="700">ПОЛОЧКА / СПИНКА</text><text x="600" y="265" text-anchor="middle" fill="#C4623E" font-size="23">Прямая линия плеча</text><text x="600" y="430" text-anchor="middle" fill="#27734F" font-size="25" font-weight="700">РУКАВ · прямой верх</text><text x="600" y="475" text-anchor="middle" fill="#22362D" font-size="20">Сужение к манжете</text>';
       } else {
@@ -4029,7 +4043,7 @@ const imgHtml = safePhoto
         const stepSts = Math.max(1, Math.floor(rSleeve / (m.turnPoints + 1)));
 
         step1 = `<b>1. Горловина и распределение (сверху вниз):</b><br>Наберите <b>${m.neckSts} п.</b> (${m.neckCm} см), замкните в круг и свяжите резинку 3–4 см. Распределите петли: <b>${rBack} п.</b> спинка, <b>${rFront} п.</b> перед, по <b>${rSleeve} п.</b> рукава и 4 регланные линии по <b>${lineSts} п.</b>`;
-        step2 = `<b>2. Росток (${m.backNeckRaiseCm} см = ${m.shortRowsCount} укороченных рядов):</b><br>Выполните <b>${m.turnPoints} точки разворота</b> на каждом рукаве с шагом ~${stepSts} п., постепенно подключая перед. Прибавляйте по 1 п. до и после каждой регланной линии в каждом 2-м ряду. В конце ростка замкните вязание в круг.`;
+        step2 = `<b>2. Росток (${m.backNeckRaiseCm} см = ${m.shortRowsCount} укороченных рядов):</b><br>Выполните <b>${m.turnPoints} ${pluralizeRu(m.turnPoints, 'точка', 'точки', 'точек')} разворота</b> на каждом рукаве с шагом ~${stepSts} п., постепенно подключая перед. Прибавляйте по 1 п. до и после каждой регланной линии в каждом 2-м ряду. В конце ростка замкните вязание в круг.`;
         step3 = `<b>3. Кокетка и подрезы:</b><br>Вяжите кокетку на высоту <b>${m.yokeDepthCm} см</b> (~${Math.round(m.yokeDepthCm * m.rowsPerCm)} р.), пока на тело не выйдет ~${m.bodyTotalSts - 12} п. Отделите рукава на доп. нить, добрав на подрезы по <b>6–8 п.</b> с каждой стороны. Далее вяжите тело по кругу до длины <b>${m.totalLenCm} см</b> (${m.totalBodyRows} р.) и закройте резинку.`;
       } else if (m.sleeveType === 'epaulette') {
         const pogonSts = Math.max(6, Math.round((4.5 * m.stsPerCm) / 2) * 2);
