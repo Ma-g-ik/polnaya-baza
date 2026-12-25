@@ -704,7 +704,14 @@
               <span id="sh-badge" class="px-2.5 py-1 rounded-full bg-ochre-500/25 text-forest-900 text-xs font-bold">Прибавить 16 п.</span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-forest-700 mb-1">Что нужно сделать?</label>
+                <select id="sh-action" onchange="calcEvenShaping()" class="w-full px-3 py-2 rounded-xl bg-cream-100 border border-cream-300 text-sm font-semibold">
+                  <option value="increase" selected>＋ Прибавить петли</option>
+                  <option value="decrease">－ Убавить петли</option>
+                </select>
+              </div>
               <div>
                 <label class="block text-xs font-medium text-forest-700 mb-1">Режим расчета</label>
                 <select id="sh-mode" onchange="calcEvenShaping()" class="w-full px-3 py-2 rounded-xl bg-cream-100 border border-cream-300 text-xs font-semibold">
@@ -2316,12 +2323,23 @@ function escapeHtml(value) {
 
       const diff = end - start;
       const absDiff = Math.abs(diff);
-      const actionWord = diff >= 0 ? 'Прибавить' : 'Убавить';
+      const action = document.getElementById('sh-action')?.value || 'increase';
+      const isIncrease = action === 'increase';
+      const directionIsValid = isIncrease ? end >= start : end <= start;
+      const actionWord = isIncrease ? 'Прибавить' : 'Убавить';
       const badgeEl = document.getElementById('sh-badge');
       const instrEl = document.getElementById('sh-instruction');
       const mapEl = document.getElementById('sh-visual-map');
 
       if (badgeEl) badgeEl.textContent = `${actionWord} ${absDiff} п.`;
+
+      if (!directionIsValid) {
+        if (instrEl) instrEl.textContent = isIncrease
+          ? 'Для прибавки конечное количество петель должно быть больше начального. Измените число в поле «Нужно петель».'
+          : 'Для убавки конечное количество петель должно быть меньше начального. Измените число в поле «Нужно петель».';
+        if (mapEl) mapEl.textContent = 'Проверьте исходное и конечное количество петель.';
+        return;
+      }
 
       if (absDiff === 0) {
         if (instrEl) instrEl.textContent = 'Количество петель не меняется — вяжите ровно без прибавок и убавок.';
@@ -2334,7 +2352,7 @@ function escapeHtml(value) {
         const rem = start % absDiff;
         if (instrEl) {
           instrEl.innerHTML = `<strong>${actionWord} ${absDiff} п.</strong> равномерно по ряду из <b>${start} п.</b> (итого станет <b>${end} п.</b>):<br>` +
-            `Делайте ${diff >= 0 ? 'прибавку' : 'убавку'} примерно каждые <b>${step} п.</b>` +
+            `Делайте ${isIncrease ? 'прибавку' : 'убавку'} примерно каждые <b>${step} п.</b>` +
             (rem > 0 ? ` (в ${rem} интервалах на 1 петлю чаще для симметрии).` : '.');
         }
 
@@ -2345,23 +2363,23 @@ function escapeHtml(value) {
           acc += absDiff;
           if (acc >= start) {
             acc -= start;
-            markers.push(diff >= 0 ? '▲+' : '▼-');
+            markers.push(isIncrease ? '▲+' : '▼-');
           }
         }
         if (mapEl) mapEl.textContent = markers.join(' ');
       } else {
         const stepsCount = Math.max(1, Math.floor(absDiff / 2));
-        const perStep = diff >= 0 ? 2 : -2;
+        const perStep = isIncrease ? 2 : -2;
         const interval = Math.max(1, Math.floor(totalRows / stepsCount));
         if (instrEl) {
-          instrEl.innerHTML = `На участке <b>${totalRows} рядов</b> нужно изменить число петель с <b>${start}</b> на <b>${end}</b> (${diff >= 0 ? '+' : ''}${diff} п.):<br>` +
-            `Выполняйте по <b>${Math.abs(perStep)} п.</b> (${diff >= 0 ? 'прибавки' : 'убавки'} с двух сторон) примерно <b>каждый ${interval}-й ряд</b> (всего ~${stepsCount} раз).`;
+          instrEl.innerHTML = `На участке <b>${totalRows} рядов</b> нужно изменить число петель с <b>${start}</b> на <b>${end}</b> (${isIncrease ? '+' : '-'}${diff} п.):<br>` +
+            `Выполняйте по <b>${Math.abs(perStep)} п.</b> (${isIncrease ? 'прибавки' : 'убавки'} с двух сторон) примерно <b>каждый ${interval}-й ряд</b> (всего ~${stepsCount} раз).`;
         }
 
         const rowMarkers = [];
         for (let r = 1; r <= totalRows; r++) {
           if (r % interval === 0 && rowMarkers.filter(x => x.includes('▲') || x.includes('▼')).length < stepsCount) {
-            rowMarkers.push(diff >= 0 ? `[р.${r}: ▲+2]` : `[р.${r}: ▼-2]`);
+            rowMarkers.push(isIncrease ? `[р.${r}: ▲+2]` : `[р.${r}: ▼-2]`);
           } else {
             rowMarkers.push('.');
           }
