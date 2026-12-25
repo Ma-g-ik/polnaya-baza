@@ -3789,10 +3789,53 @@ const imgHtml = safePhoto
       `;
     }
 
+    let lastJumperCalculation = null;
+
+    function openJumperConstructionDiagram(m) {
+      const modal = document.getElementById('jmp-detail-diagram');
+      const host = document.getElementById('jmp-detail-diagram-content');
+      if (!modal || !host || !m) return;
+      const type = m.sleeveType;
+      const names = { raglan: 'Реглан сверху вниз', dropped: 'Спущенное плечо', setin: 'Вшивной рукав' };
+      const g = m.stsPerCm, rg = m.rowsPerCm;
+      const round = n => Math.round(n * 10) / 10;
+      let metrics = [], steps = [], notes = [], drawing = '';
+      if (type === 'raglan') {
+        const line = 2, free = Math.max(16, m.neckSts - 8);
+        const sleeve0 = Math.max(4, Math.round(free * .16));
+        const back0 = Math.max(8, Math.round(free * .34));
+        const front0 = Math.max(8, free - back0 - sleeve0 * 2);
+        const incRounds = Math.ceil(Math.max(0, m.upperArmSts - sleeve0) / 2);
+        const yokeRows = Math.max(1, Math.round(m.yokeDepthCm * rg));
+        const interval = incRounds ? Math.max(2, Math.floor(yokeRows / incRounds / 2) * 2) : 0;
+        metrics = [['Горловина',m.neckSts+' п.'],['Старт рукава',sleeve0+' п.'],['Старт спинки / переда',back0+' / '+front0+' п.'],['Круги прибавок',incRounds],['Прибавка за круг','+8 п.'],['Глубина кокетки',round(m.yokeDepthCm)+' см · '+yokeRows+' р.']];
+        for(let i=1;i<=incRounds;i++) steps.push('Круг прибавок '+i+': по 1 п. до и после каждой из 4 регланных линий; на каждом рукаве станет '+(sleeve0+i*2)+' п.');
+        notes = ['Начальное распределение: спинка '+back0+' п., перед '+front0+' п., рукава по '+sleeve0+' п., четыре линии по '+line+' п.','Один круг прибавок даёт +8 петель суммарно и +2 петли каждому рукаву.','Для достижения расчётной ширины рукава '+m.upperArmSts+' п. требуется около '+incRounds+' кругов прибавок. Распределите их по '+yokeRows+' рядам кокетки (ориентир шага '+interval+' р.).','Росток '+round(m.backNeckRaiseCm)+' см ≈ '+m.shortRowsCount+' рядов; точки разворота распределяйте симметрично по фактическим петлям спинки и рукавов.'];
+        drawing = '<rect x="390" y="95" width="420" height="510" rx="150" fill="#F7F2E9" stroke="#22362D" stroke-width="5"/><path d="M390 205 L180 95 L90 570 M810 205 L1020 95 L1110 570 M390 495 L180 605 M810 495 L1020 605" fill="none" stroke="#22362D" stroke-width="5"/><path d="M390 205 L180 95 M810 205 L1020 95 M390 495 L180 605 M810 495 L1020 605" fill="none" stroke="#C4623E" stroke-width="10"/><path d="M420 255H780 M420 285H780 M420 315H780" stroke="#27734F" stroke-width="4" stroke-dasharray="9 9"/><text x="600" y="165" text-anchor="middle" fill="#22362D" font-size="27" font-weight="700">ГОРЛОВИНА · '+m.neckSts+' п.</text><text x="600" y="365" text-anchor="middle" fill="#22362D" font-size="30" font-weight="700">СПИНКА</text><text x="600" y="410" text-anchor="middle" fill="#27734F" font-size="23">+2 п. у каждой линии</text><text x="125" y="340" text-anchor="middle" fill="#C4623E" font-size="23">РУКАВ</text><text x="1075" y="340" text-anchor="middle" fill="#C4623E" font-size="23">РУКАВ</text><text x="600" y="555" text-anchor="middle" fill="#22362D" font-size="22">ПЕРЕД · расчётное распределение</text>';
+      } else if (type === 'dropped') {
+        const armRows = Math.round(m.yokeDepthCm * rg), dec = Math.max(0,Math.floor((m.upperArmSts-m.cuffSts)/2));
+        const sleeveRows = Math.round(m.sleeveLenCm*rg), interval = dec ? Math.max(2,Math.floor(sleeveRows/dec/2)*2) : 0;
+        metrics = [['Половина детали',m.halfBodySts+' п.'],['Плечо',Math.round(m.shoulder*g)+' п.'],['Глубина проймы',round(m.yokeDepthCm)+' см · '+armRows+' р.'],['Рукав у проймы',m.upperArmSts+' п.'],['Манжета',m.cuffSts+' п.'],['Парные убавки',dec+' раз · шаг ~'+interval+' р.']];
+        for(let i=1;i<=dec;i++) steps.push('Убавочный ряд '+i+': убавить по 1 п. в начале и конце ряда (−2 п.); ориентир — каждый '+interval+'-й ряд.');
+        notes = ['Спущенное плечо строится из прямых деталей с опущенной линией плеча; величину спуска нужно сверить с меркой и желаемой посадкой.','Расчётная глубина проймы '+round(m.yokeDepthCm)+' см ≈ '+armRows+' рядов.','От верхней ширины рукава '+m.upperArmSts+' п. до манжеты '+m.cuffSts+' п. рассчитано '+dec+' парных убавок.','Ширину рукава, длину спуска и глубину проймы проверьте по меркам: одна только плотность не определяет посадку.'];
+        drawing = '<path d="M250 115H950V600H250Z" fill="#F7F2E9" stroke="#22362D" stroke-width="5"/><path d="M250 115V250Q250 300 330 300H870Q950 300 950 250V115" fill="none" stroke="#C4623E" stroke-width="9"/><path d="M330 300V600M870 300V600" stroke="#22362D" stroke-width="4" stroke-dasharray="12 9"/><path d="M330 300L250 520H950L870 300" fill="#E0A458" opacity=".18" stroke="#27734F" stroke-width="5"/><text x="600" y="210" text-anchor="middle" fill="#22362D" font-size="32" font-weight="700">ПОЛОЧКА / СПИНКА</text><text x="600" y="265" text-anchor="middle" fill="#C4623E" font-size="23">Прямая линия плеча</text><text x="600" y="430" text-anchor="middle" fill="#27734F" font-size="25" font-weight="700">РУКАВ · прямой верх</text><text x="600" y="475" text-anchor="middle" fill="#22362D" font-size="20">Сужение к манжете</text>';
+      } else {
+        const bind = Math.max(2,Math.round(m.halfBodySts*.08)), armRows=Math.round(m.yokeDepthCm*rg), capRows=Math.max(4,Math.round(Math.min(13,m.yokeDepthCm*.42)*rg));
+        metrics = [['Половина детали',m.halfBodySts+' п.'],['Начало проймы',bind+' п. с каждой стороны'],['Глубина проймы',round(m.yokeDepthCm)+' см · '+armRows+' р.'],['Плечо',Math.round(m.shoulder*g)+' п.'],['Рукав у бицепса',m.upperArmSts+' п.'],['Ориентир высоты оката',round(capRows/rg)+' см · '+capRows+' р.']];
+        steps = ['Пройма: закрыть по '+bind+' п. с каждой стороны.','Далее формировать закругление проймы ступенями; базовые ступени 3–2–1 п. требуют проверки по фактической высоте и ширине.','Окат: закрыть центральную часть, затем выполнять парные убавки в каждом 2-м ряду; число ступеней уточнить по длине проймы.','Перед втачиванием измерить длину оката и длину проймы без растяжения; посадку распределить равномерно.'];
+        notes = ['Для вшивного рукава критично согласовать длину оката с длиной проймы; одного обхвата руки недостаточно.','Начальное закрытие проймы в текущей модели — '+bind+' п. с каждой стороны, затем ступени 3–2–1 п. являются предварительной схемой.','Высота оката '+round(capRows/rg)+' см — ориентир, а не окончательное лекало. Нужны вертикальная глубина проймы, длина её контура и желаемая посадка.','Проверьте контрольные длины спинки и переда по пройме и длину оката до вязания.'];
+        drawing = '<path d="M330 100H870V590H330Z" fill="#F7F2E9" stroke="#22362D" stroke-width="5"/><path d="M330 100V250Q330 320 430 320H770Q870 320 870 250V100" fill="none" stroke="#C4623E" stroke-width="9"/><path d="M430 320V590M770 320V590" stroke="#22362D" stroke-width="4" stroke-dasharray="12 9"/><path d="M390 565Q390 390 600 355Q810 390 810 565Z" fill="#E0A458" opacity=".2" stroke="#27734F" stroke-width="7"/><text x="600" y="190" text-anchor="middle" fill="#22362D" font-size="32" font-weight="700">ПРОЙМА ДЕТАЛИ</text><text x="600" y="255" text-anchor="middle" fill="#C4623E" font-size="23">Закрытия и ступени</text><text x="600" y="465" text-anchor="middle" fill="#27734F" font-size="27" font-weight="700">ОКАТ РУКАВА</text>';
+      }
+      const cards = metrics.map(x=>'<div class="rounded-xl bg-cream-100 p-3"><div class="text-xs text-forest-700">'+x[0]+'</div><b class="text-lg">'+x[1]+'</b></div>').join('');
+      host.innerHTML = '<div class="space-y-5 text-forest-900"><div><div class="text-xs uppercase tracking-wider text-terracotta-600">Техническая схема · персональный расчёт</div><h3 class="font-serif text-2xl sm:text-3xl font-bold">'+(names[type]||'Конструкция')+'</h3><div class="text-xs text-forest-700 mt-1">Плотность: '+round(g*10)+' п. × '+round(rg*10)+' р. / 10 см</div></div><div class="grid grid-cols-2 sm:grid-cols-3 gap-2">'+cards+'</div><div class="rounded-2xl border border-cream-300 bg-white p-2 sm:p-4 overflow-x-auto"><svg viewBox="0 0 1200 700" class="w-full min-w-[720px]" role="img" aria-label="Векторная техническая схема"><defs><pattern id="jmp-grid-detail" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#E8E1D6" stroke-width="1"/></pattern></defs><rect width="1200" height="700" fill="url(#jmp-grid-detail)"/>'+drawing+'</svg></div><div class="grid grid-cols-1 lg:grid-cols-2 gap-4"><section class="rounded-2xl bg-cream-100 p-4"><h4 class="font-bold mb-3">Расчётная последовательность</h4><ol class="list-decimal pl-5 text-sm">'+steps.map(x=>'<li class="mb-2">'+x+'</li>').join('')+'</ol></section><section class="rounded-2xl bg-cream-100 p-4"><h4 class="font-bold mb-3">Пояснения и проверка</h4><ul class="list-disc pl-5 text-sm">'+notes.map(x=>'<li class="mb-2">'+x+'</li>').join('')+'</ul></section></div><div class="text-xs text-forest-700 bg-ochre-500/15 rounded-xl p-3">Показатели взяты из текущего объекта расчёта, а не пересчитаны независимо для рисунка. SVG остаётся чётким при увеличении. Для вшивного рукава и спущенного плеча часть геометрии остаётся предварительной: без мерок длины проймы, глубины проймы и посадки оката нельзя обещать точное лекало. Перед вязанием нужна проверка образцом и мерками.</div></div>';
+      modal.classList.remove('hidden'); document.body.style.overflow='hidden'; modal.querySelector('button')?.focus();
+    }
+
     function openJumperDetailDiagram() {
       const modal = document.getElementById('jmp-detail-diagram');
       const host = document.getElementById('jmp-detail-diagram-content');
       const sleeveType = document.getElementById('jmp-sleeve-type')?.value || 'raglan';
+      if (sleeveType !== 'epaulette' && lastJumperCalculation) { openJumperConstructionDiagram(lastJumperCalculation); return; }
       const stsPerCm = Math.max(0.5, (parseFloat(document.getElementById('jmp-g-sts')?.value) || 21) / 10);
       const rowsPerCm = Math.max(0.5, (parseFloat(document.getElementById('jmp-g-rows')?.value) || 28) / 10);
       const bust = Math.max(60, parseFloat(document.getElementById('jmp-bust')?.value) || 92);
@@ -3877,6 +3920,7 @@ const imgHtml = safePhoto
     });
 
     function renderJumperInstructions(m) {
+      lastJumperCalculation = { ...m };
       const out = document.getElementById('jmp-instruction-output');
       if (!out) return;
 
@@ -3924,6 +3968,8 @@ const imgHtml = safePhoto
         step2 = `<b>2. Перед и разница с ростком:</b><br>Вяжите перед на <b>${m.halfBodySts} п.</b> с аналогичными убавками проймы. Вырез горловины переда начните на <b>${m.backNeckRaiseCm} см</b> ниже, чем на спинке (разница на росток), выполнив плавное закругление выреза.`;
         step3 = `<b>3. Вшивной рукав с окатом:</b><br>Наберите <b>${m.cuffSts} п.</b> (${m.cuffCm} см), свяжите манжету и равномерно прибавьте петли до <b>${m.upperArmSts} п.</b> (${m.upperArmCm} см). На высоте <b>${Math.max(10, m.sleeveLenCm - 13)} см</b> сформируйте окат рукава плавными убавками и вшейте в пройму.`;
       }
+
+      if (m.sleeveType !== 'epaulette') { step2 += '<br><button type="button" onclick="openJumperDetailDiagram()" class="mt-3 inline-flex items-center gap-2 rounded-xl bg-forest-800 px-4 py-2.5 text-white font-semibold hover:bg-forest-900">⌕ Открыть подробную схему на весь экран</button>'; }
 
       step4 = `<b>4. Рукава (${m.sleeveLenCm} см) и финальная ВТО:</b><br>Вяжите каждый рукав на <b>${m.upperArmSts} п.</b>` +
         (decTotal > 0
