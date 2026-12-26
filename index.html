@@ -5,46 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Полная база — Экосистема для вязания</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- Подключение Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Локальная сборка Tailwind CSS -->
+  <link rel="stylesheet" href="./dist/tailwind.css" />
   <!-- Подключение шрифтов Inter и Cormorant Garamond -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            serif: ['Cormorant Garamond', 'serif'],
-          },
-          colors: {
-            cream: {
-              50: '#FDFBF7',
-              100: '#F7F2E9',
-              200: '#EFE5D5',
-              300: '#E2D2BA',
-            },
-            forest: {
-              700: '#2E473B',
-              800: '#22362D',
-              900: '#17251E',
-            },
-            terracotta: {
-              500: '#C4623E',
-              600: '#A84E2D',
-              700: '#853B20',
-            },
-            ochre: {
-              500: '#E0A458',
-              600: '#C78A3E',
-            }
-          }
-        }
-      }
-    };
-  </script>
   <style>
     body {
       background-color: #F7F2E9;
