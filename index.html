@@ -3806,42 +3806,147 @@ const imgHtml = safePhoto
       }
     }
 
-    function renderJumperTechnicalFlat(d) {
+    function renderJumperTechnicalFlat(m) {
       const svg = document.getElementById('jumper-blueprint-svg');
-      if (!svg || !d) return;
-      const cx = 230, topY = 76;
-      const bodyW = d.silhouette === 'semi' ? 104 : (d.silhouette === 'oversize' ? 142 : 124);
-      const half = bodyW / 2;
-      const bottomY = d.bodyLenType === 'short' ? 250 : (d.bodyLenType === 'long' ? 294 : 274);
-      const sleeveEndY = d.sleeveLenType === 'short' ? 158 : (d.sleeveLenType === 'three_quarter' ? 218 : 258);
-      const cuffHalf = d.sleeveLenType === 'short' ? 18 : 15;
-      const armOuter = d.sleeveType === 'dropped' ? half + 76 : half + 62;
-      const armInner = half + 20;
-      const bodyPath = `M${cx-half},${topY+18} L${cx-half+10},${topY+8} L${cx+half-10},${topY+8} L${cx+half},${topY+18} L${cx+half},${bottomY} L${cx-half},${bottomY} Z`;
-      let sleeves;
-      if (d.sleeveType === 'dropped') {
-        sleeves = `<path d="M${cx-half+8},${topY+14} L${cx-armOuter},${topY+38} L${cx-armOuter+22},${sleeveEndY} L${cx-armInner},${sleeveEndY} L${cx-half+2},${topY+74} Z M${cx+half-8},${topY+14} L${cx+armOuter},${topY+38} L${cx+armOuter-22},${sleeveEndY} L${cx+armInner},${sleeveEndY} L${cx+half-2},${topY+74} Z"/>`;
-      } else {
-        sleeves = `<path d="M${cx-half+8},${topY+10} L${cx-armOuter},${topY+48} L${cx-armOuter+20},${sleeveEndY} L${cx-armOuter+20+cuffHalf*2},${sleeveEndY} L${cx-armInner},${topY+86} L${cx-half+4},${topY+70} Z M${cx+half-8},${topY+10} L${cx+armOuter},${topY+48} L${cx+armOuter-20},${sleeveEndY} L${cx+armOuter-20-cuffHalf*2},${sleeveEndY} L${cx+armInner},${topY+86} L${cx+half-4},${topY+70} Z"/>`;
-      }
-      const neck = d.neckType === 'v' ? `M${cx-25},${topY+1} L${cx},${topY+34} L${cx+25},${topY+1}` : `M${cx-25},${topY+1} Q${cx},${topY+37} ${cx+25},${topY+1}`;
+      if (!svg || !m) return;
+
+      // Компоновка с безопасными полями: рукава и размерные подписи
+      // остаются внутри SVG при любом сочетании силуэта и длины.
+      const W = 520, H = 420, cx = 260, topY = 52;
+      const bodyH = m.bodyLenType === 'short' ? 150 : (m.bodyLenType === 'long' ? 230 : 190);
+      const botY = topY + bodyH;
+      const bodyHalfW = m.silhouette === 'semi' ? 64 : (m.silhouette === 'oversize' ? 94 : 80);
+      const sleeveSpan = m.sleeveLenType === 'short' ? 42 : (m.sleeveLenType === 'three_quarter' ? 76 : 104);
+      const sleeveDrop = m.sleeveLenType === 'short' ? 42 : (m.sleeveLenType === 'three_quarter' ? 92 : 142);
+      const cuffW = m.sleeveLenType === 'short' ? 25 : 20;
+      const armholeY = topY + (m.sleeveType === 'dropped' ? 76 : 62);
+      const leftEdge = cx - bodyHalfW, rightEdge = cx + bodyHalfW;
+      const leftOuter = leftEdge - sleeveSpan, rightOuter = rightEdge + sleeveSpan;
+      const sleeveEndY = topY + sleeveDrop;
+
+      const fmt = n => Number.isFinite(Number(n)) ? Number(n).toLocaleString('ru-RU', { maximumFractionDigits: 1 }) : '—';
+      const stsPerCm = Number(m.stsPerCm) || 0;
+      const rowsPerCm = Number(m.rowsPerCm) || 0;
+      // На виде спереди показывается ширина плоской детали (половина обхвата),
+      // а полный finishedBustCm вынесен отдельной подписью.
+      const widthCm = Number(m.halfBodyCm) || (Number(m.finishedBustCm) / 2) || 51;
+      const widthSts = Number(m.halfBodySts) || Math.round(widthCm * stsPerCm);
+      const lenCm = Number(m.totalLenCm) || 60;
+      const lenRows = Number(m.totalBodyRows) || Math.round(lenCm * rowsPerCm);
+      const armholeCm = Number(m.yokeDepthCm) || 20;
+      const armholeRows = Math.round(armholeCm * rowsPerCm);
+      const armCm = Number(m.upperArmCm) || 34;
+      const armSts = Number(m.upperArmSts) || Math.round(armCm * stsPerCm);
+      const neckHalf = Math.max(17, Math.min(34, m.neckCm && stsPerCm ? Math.round(m.neckCm * stsPerCm / 4) : 25));
+      const neckType = m.neckType || 'round';
+
+      const defs = `
+        <defs>
+          <pattern id="jmp-knit-pattern" width="10" height="8" patternUnits="userSpaceOnUse">
+            <path d="M1 7 L5 2 L9 7 M1 3 L5 8 L9 3" fill="none" stroke="#22362D" stroke-width=".65" opacity=".3"/>
+          </pattern>
+          <pattern id="jmp-rib" width="5" height="5" patternUnits="userSpaceOnUse">
+            <path d="M1 0 V5 M4 0 V5" stroke="#22362D" stroke-width=".7" opacity=".5"/>
+          </pattern>
+          <marker id="jmp-arrow-accent" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#C4623E"/></marker>
+          <marker id="jmp-arrow-accent-start" markerWidth="7" markerHeight="7" refX="2" refY="3.5" orient="auto"><path d="M7 0 L0 3.5 L7 7Z" fill="#C4623E"/></marker>
+          <marker id="jmp-arrow-dark" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#17251E"/></marker>
+          <marker id="jmp-arrow-dark-start" markerWidth="7" markerHeight="7" refX="2" refY="3.5" orient="auto"><path d="M7 0 L0 3.5 L7 7Z" fill="#17251E"/></marker>
+        </defs>`;
+
+      const bodyPath = `M${cx-26} ${topY} L${leftEdge} ${topY+14} L${leftEdge} ${botY} L${rightEdge} ${botY} L${rightEdge} ${topY+14} L${cx+26} ${topY} Q${cx} ${topY+20} ${cx-26} ${topY}Z`;
+      const leftSleeve = `<path d="M${leftEdge+2} ${topY+12} L${leftOuter} ${sleeveEndY} L${leftOuter+cuffW} ${sleeveEndY+15} L${leftEdge+8} ${topY+66}Z"/>`;
+      const rightSleeve = `<path d="M${rightEdge-2} ${topY+12} L${rightOuter} ${sleeveEndY} L${rightOuter-cuffW} ${sleeveEndY+15} L${rightEdge-8} ${topY+66}Z"/>`;
+      const neck = neckType === 'v'
+        ? `<path d="M${cx-neckHalf} ${topY} L${cx} ${topY+31} L${cx+neckHalf} ${topY}" fill="#FDFBF7" stroke="#22362D" stroke-width="2"/>`
+        : `<path d="M${cx-neckHalf} ${topY} Q${cx} ${topY+25} ${cx+neckHalf} ${topY}" fill="#FDFBF7" stroke="#22362D" stroke-width="2"/>`;
+
       let construction = '';
-      if (d.sleeveType === 'raglan') construction = `<path d="M${cx-25},${topY+4} L${cx-half+3},${topY+76} M${cx+25},${topY+4} L${cx+half-3},${topY+76}" class="seam"/>`;
-      else if (d.sleeveType === 'epaulette') construction = `<path d="M${cx-25},${topY+8} L${cx-half+4},${topY+8} M${cx+25},${topY+8} L${cx+half-4},${topY+8} M${cx-half+4},${topY+8} L${cx-half+4},${topY+70} M${cx+half-4},${topY+8} L${cx+half-4},${topY+70}" class="seam"/>`;
-      else if (d.sleeveType === 'setin') construction = `<path d="M${cx-half+3},${topY+18} Q${cx-half-22},${topY+30} ${cx-half-14},${topY+66} M${cx+half-3},${topY+18} Q${cx+half+22},${topY+30} ${cx+half+14},${topY+66}" class="seam"/>`;
-      else construction = `<path d="M${cx-half+4},${topY+18} L${cx-half+4},${topY+70} M${cx+half-4},${topY+18} L${cx+half-4},${topY+70}" class="seam"/>`;
-      const fmt = n => Number(n).toLocaleString('ru-RU', { maximumFractionDigits: 1 });
-      svg.setAttribute('viewBox', '0 0 460 350');
-      svg.innerHTML = `<defs><marker id="jmp-flat-arrow" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 Z" fill="#A84E2D"/></marker><style>.flat-piece{fill:#EFE5D5;stroke:#22362D;stroke-width:2.2;stroke-linejoin:round}.seam{fill:none;stroke:#C4623E;stroke-width:2;stroke-dasharray:5 3}.dim{stroke:#A84E2D;stroke-width:1.2;marker-start:url(#jmp-flat-arrow);marker-end:url(#jmp-flat-arrow)}.ext{stroke:#A84E2D;stroke-width:1;stroke-dasharray:2 2}.dimtext{font: bold 10px Inter,sans-serif;fill:#853B20}.smalltext{font:9px Inter,sans-serif;fill:#22362D}</style></defs>
-        <text x="230" y="16" text-anchor="middle" class="smalltext" style="font-weight:bold;letter-spacing:1px">ТЕХНИЧЕСКИЙ ЭСКИЗ · ПЕРЕД</text>
-        <g class="flat-piece">${sleeves}<path d="${bodyPath}"/></g>${construction}<path d="${neck}" fill="none" stroke="#22362D" stroke-width="2.2"/>
-        <path d="M${cx-half},${bottomY-8} H${cx+half} M${cx-armOuter+20},${sleeveEndY-8} L${cx-armOuter+20+cuffHalf*2},${sleeveEndY-8} M${cx+armOuter-20-cuffHalf*2},${sleeveEndY-8} L${cx+armOuter-20},${sleeveEndY-8}" fill="none" stroke="#22362D" stroke-width="1.5"/>
-        <line x1="${cx+half+9}" y1="${topY+18}" x2="${cx+half+9}" y2="${bottomY}" class="dim"/><line x1="${cx+half}" y1="${topY+18}" x2="${cx+half+14}" y2="${topY+18}" class="ext"/><line x1="${cx+half}" y1="${bottomY}" x2="${cx+half+14}" y2="${bottomY}" class="ext"/>
-        <text x="${cx+half+16}" y="${(topY+bottomY)/2}" class="dimtext" transform="rotate(90 ${cx+half+16} ${(topY+bottomY)/2})">Длина ${fmt(d.totalLenCm)} см</text>
-        <line x1="${cx-half}" y1="${bottomY+12}" x2="${cx+half}" y2="${bottomY+12}" class="dim"/><text x="${cx}" y="${bottomY+25}" text-anchor="middle" class="dimtext">Ширина ${fmt(d.halfBodyCm)} см</text>
-        <text x="18" y="118" class="dimtext">Рукав</text><text x="18" y="132" class="smalltext">${fmt(d.sleeveLenCm)} см</text><line x1="72" y1="126" x2="${cx-armOuter+8}" y2="${Math.min(sleeveEndY-20,190)}" class="ext"/>
-        <text x="350" y="52" class="dimtext">Горловина</text><text x="350" y="65" class="smalltext">${d.neckType === 'v' ? 'V-образная' : 'круглая'} · ${fmt(d.neckCm)} см</text><text x="350" y="88" class="dimtext">Верх рукава</text><text x="350" y="101" class="smalltext">${fmt(d.upperArmCm)} см</text><text x="350" y="124" class="dimtext">Манжета</text><text x="350" y="137" class="smalltext">${fmt(d.cuffCm)} см</text>
-        <text x="230" y="337" text-anchor="middle" class="smalltext">Схема условная, не является выкройкой в масштабе</text>`;
+      if (m.sleeveType === 'raglan') {
+        construction = `<path d="M${cx-26} ${topY+2} L${leftEdge+5} ${armholeY} M${cx+26} ${topY+2} L${rightEdge-5} ${armholeY}" class="seam"/>`;
+      } else if (m.sleeveType === 'epaulette') {
+        construction = `<path d="M${cx-25} ${topY+5} H${leftEdge+4} M${cx+25} ${topY+5} H${rightEdge-4} M${leftEdge+4} ${topY+5} V${armholeY} M${rightEdge-4} ${topY+5} V${armholeY}" class="seam"/>`;
+      } else if (m.sleeveType === 'dropped') {
+        construction = `<path d="M${leftEdge} ${topY+14} V${armholeY+8} M${rightEdge} ${topY+14} V${armholeY+8}" class="seam"/>`;
+      } else {
+        construction = `<path d="M${leftEdge+8} ${topY+12} Q${leftEdge-5} ${topY+36} ${leftEdge+8} ${armholeY} M${rightEdge-8} ${topY+12} Q${rightEdge+5} ${topY+36} ${rightEdge-8} ${armholeY}" class="seam"/>`;
+      }
+
+      const widthDimY = botY + 27;
+      const lenDimX = 24;
+      const armDimX = Math.min(408, rightEdge + 15);
+      const armMidY = (topY + armholeY) / 2;
+      const armholeDim = `
+        <line x1="${armDimX}" y1="${topY}" x2="${armDimX}" y2="${armholeY}" class="darkdim"/>
+        <line x1="${armDimX-4}" y1="${topY}" x2="${armDimX+4}" y2="${topY}" class="darkext"/>
+        <line x1="${armDimX-4}" y1="${armholeY}" x2="${armDimX+4}" y2="${armholeY}" class="darkext"/>
+        <text x="${armDimX+7}" y="${armMidY}" class="smalltext strong">${fmt(armholeCm)} см</text>
+        <text x="${armDimX+7}" y="${armMidY+12}" class="smalltext">${fmt(armholeRows)} р.</text>`;
+
+      const armLabelX = Math.min(410, rightEdge + 28);
+      const armDim = `
+        <path d="M${armLabelX} ${topY+32} Q${armLabelX+13} ${topY+44} ${armLabelX} ${topY+55}" fill="none" stroke="#C4623E" stroke-width="1.3" marker-end="url(#jmp-arrow-accent)"/>
+        <text x="${armLabelX+3}" y="${topY+70}" class="smalltext strong">${fmt(armCm)} см</text>
+        <text x="${armLabelX+3}" y="${topY+82}" class="smalltext">${fmt(armSts)} п.</text>`;
+
+      const sleeveTypeNames = { raglan: 'Реглан', epaulette: 'Реглан-погон', dropped: 'Спущенное плечо', setin: 'Вшивной рукав' };
+      const title = sleeveTypeNames[m.sleeveType] || 'Джемпер';
+      const legend = `
+        <g transform="translate(24, 370)">
+          <line x1="0" y1="0" x2="22" y2="0" class="seam"/><text x="28" y="4" class="legend">Конструктивная линия</text>
+          <rect x="0" y="12" width="22" height="8" fill="url(#jmp-rib)" stroke="#22362D"/><text x="28" y="20" class="legend">Резинка</text>
+          <rect x="0" y="26" width="22" height="8" fill="url(#jmp-knit-pattern)" stroke="#E2D2BA"/><text x="28" y="34" class="legend">Трикотажное полотно</text>
+        </g>`;
+
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.setAttribute('width', '100%');
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      svg.innerHTML = `
+        ${defs}
+        <style>
+          .piece{fill:#F7F2E9;stroke:#22362D;stroke-width:2.2;stroke-linejoin:round}
+          .sleeve{fill:#EFE5D5;stroke:#22362D;stroke-width:2.2;stroke-linejoin:round}
+          .seam{fill:none;stroke:#C4623E;stroke-width:2.2;stroke-dasharray:5 3}
+          .dim{stroke:#C4623E;stroke-width:1.3;marker-start:url(#jmp-arrow-accent-start);marker-end:url(#jmp-arrow-accent)}
+          .ext{stroke:#C4623E;stroke-width:1}
+          .darkdim{stroke:#17251E;stroke-width:1.1;stroke-dasharray:3 2;marker-start:url(#jmp-arrow-dark-start);marker-end:url(#jmp-arrow-dark)}
+          .darkext{stroke:#17251E;stroke-width:1}
+          .dimtext{font:700 10px Inter,sans-serif;fill:#853B20}
+          .smalltext{font:9px Inter,sans-serif;fill:#22362D}
+          .strong{font-weight:700}
+          .legend{font:9px Inter,sans-serif;fill:#22362D}
+        </style>
+        <rect width="${W}" height="${H}" fill="#FDFBF7"/>
+        <text x="${cx}" y="22" text-anchor="middle" class="smalltext strong" style="letter-spacing:1px">ТЕХНИЧЕСКИЙ ЭСКИЗ · ПЕРЕД · ${title.toUpperCase()}</text>
+        <g class="sleeve">${leftSleeve}${rightSleeve}</g>
+        <path d="${bodyPath}" class="piece"/>
+        <path d="${bodyPath}" fill="url(#jmp-knit-pattern)" opacity=".18"/>
+        <rect x="${leftEdge}" y="${botY-14}" width="${bodyHalfW*2}" height="14" fill="url(#jmp-rib)" stroke="#22362D" stroke-width="1.3"/>
+        <path d="M${leftOuter+3} ${sleeveEndY-5} L${leftOuter+cuffW+3} ${sleeveEndY+10} M${rightOuter-3} ${sleeveEndY-5} L${rightOuter-cuffW-3} ${sleeveEndY+10}" stroke="#22362D" stroke-width="2" fill="none"/>
+        ${construction}
+        ${neck}
+        <path d="M${cx-neckHalf-3} ${topY+1} Q${cx} ${topY+29} ${cx+neckHalf+3} ${topY+1}" fill="none" stroke="#C4623E" stroke-width="4" opacity=".35"/>
+        <line x1="${lenDimX}" y1="${topY}" x2="${lenDimX}" y2="${botY}" class="dim"/>
+        <line x1="${lenDimX-4}" y1="${topY}" x2="${lenDimX+5}" y2="${topY}" class="ext"/>
+        <line x1="${lenDimX-4}" y1="${botY}" x2="${lenDimX+5}" y2="${botY}" class="ext"/>
+        <text x="13" y="${(topY+botY)/2}" text-anchor="middle" class="dimtext" transform="rotate(-90 13 ${(topY+botY)/2})">${fmt(lenCm)} см / ${fmt(lenRows)} р.</text>
+        <line x1="${leftEdge}" y1="${widthDimY}" x2="${rightEdge}" y2="${widthDimY}" class="dim"/>
+        <line x1="${leftEdge}" y1="${botY+2}" x2="${leftEdge}" y2="${widthDimY+4}" class="ext"/>
+        <line x1="${rightEdge}" y1="${botY+2}" x2="${rightEdge}" y2="${widthDimY+4}" class="ext"/>
+        <rect x="${cx-72}" y="${widthDimY-10}" width="144" height="19" rx="6" fill="#FDFBF7" stroke="#E2D2BA"/>
+        <text x="${cx}" y="${widthDimY+3}" text-anchor="middle" class="dimtext">${fmt(widthCm)} см / ${fmt(widthSts)} п.</text>
+        <text x="${cx}" y="${widthDimY+22}" text-anchor="middle" class="smalltext">Ширина плоской детали · обхват изделия ${fmt(m.finishedBustCm)} см</text>
+        ${armholeDim}
+        ${armDim}
+        <text x="418" y="50" class="dimtext">Горловина</text>
+        <text x="418" y="63" class="smalltext">${neckType === 'v' ? 'V-образная' : 'круглая'} · ${fmt(m.neckCm)} см</text>
+        <text x="418" y="86" class="dimtext">Манжета</text>
+        <text x="418" y="99" class="smalltext">${fmt(m.cuffCm)} см</text>
+        <text x="418" y="122" class="dimtext">Плотность</text>
+        <text x="418" y="135" class="smalltext">${fmt(m.gSts10)} п. × ${fmt(m.gRows10)} р.</text>
+        ${legend}
+        <text x="${cx}" y="414" text-anchor="middle" class="smalltext">Схема условная, не является выкройкой в масштабе</text>
+      `;
     }
     function drawJumperBlueprintSVG(d) {
       const svg = document.getElementById('jumper-blueprint-svg');
