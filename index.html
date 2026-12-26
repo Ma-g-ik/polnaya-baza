@@ -3754,22 +3754,7 @@ const imgHtml = safePhoto
       }
 
       // 7. Отрисовка SVG-эскиза и схемы-чертежа основных измерений
-      drawJumperBlueprintSVG({
-        sleeveType,
-        silhouette,
-        bodyLenType,
-        sleeveLenType,
-        neckType,
-        halfBodyCm,
-        totalLenCm,
-        sleeveLenCm,
-        upperArmCm,
-        cuffCm,
-        neckCm,
-        shoulder,
-        yokeDepthCm,
-        waist
-      });
+
 
       // 8. Генерация подробной пошаговой инструкции с учетом ростка
       renderJumperInstructions({
@@ -3805,16 +3790,59 @@ const imgHtml = safePhoto
       lastGeneratedJumper = {
         title: `Джемпер (${sleeveNames[sleeveType]}, ${silNames[silhouette]})`,
         yarnId: selectedYarnId && selectedYarnId !== 'custom' ? Number(selectedYarnId) : 0,
-        totalGrams,
-        totalMeters,
-        summary: `ОГ ${bust} см, ширина полотна ${halfBodyCm} см (${bodyTotalSts} п.), длина ${totalLenCm} см, рукав ${sleeveLenCm} см. Расход ~${totalMeters} м (${totalGrams} г).`
+        totalGrams, totalMeters,
+        summary: `ОГ ${bust} см, ширина полотна ${halfBodyCm} см (${bodyTotalSts} п.), длина ${totalLenCm} см, рукав ${sleeveLenCm} см. Расход ~${totalMeters} м (${totalGrams} г).`,
+        sleeveType, silhouette, bodyLenType, sleeveLenType, neckType,
+        height, bust, hips, waist, shoulder, arm,
+        finishedBustCm, halfBodyCm, totalLenCm, sleeveLenCm,
+        upperArmCm, cuffCm, neckCm, neckSts, yokeDepthCm,
+        bodyTotalSts, halfBodySts, upperArmSts, cuffSts,
+        totalBodyRows, sleeveRows, gSts10, gRows10, stsPerCm, rowsPerCm
       };
+      renderJumperTechnicalFlat(lastGeneratedJumper);
 
       if (notify) {
         showToast('Модель джемпера, чертеж и инструкция сгенерированы!', 'success');
       }
     }
 
+    function renderJumperTechnicalFlat(d) {
+      const svg = document.getElementById('jumper-blueprint-svg');
+      if (!svg || !d) return;
+      const cx = 230, topY = 76;
+      const bodyW = d.silhouette === 'semi' ? 104 : (d.silhouette === 'oversize' ? 142 : 124);
+      const half = bodyW / 2;
+      const bottomY = d.bodyLenType === 'short' ? 250 : (d.bodyLenType === 'long' ? 294 : 274);
+      const sleeveEndY = d.sleeveLenType === 'short' ? 158 : (d.sleeveLenType === 'three_quarter' ? 218 : 258);
+      const cuffHalf = d.sleeveLenType === 'short' ? 18 : 15;
+      const armOuter = d.sleeveType === 'dropped' ? half + 76 : half + 62;
+      const armInner = half + 20;
+      const bodyPath = `M${cx-half},${topY+18} L${cx-half+10},${topY+8} L${cx+half-10},${topY+8} L${cx+half},${topY+18} L${cx+half},${bottomY} L${cx-half},${bottomY} Z`;
+      let sleeves;
+      if (d.sleeveType === 'dropped') {
+        sleeves = `<path d="M${cx-half+8},${topY+14} L${cx-armOuter},${topY+38} L${cx-armOuter+22},${sleeveEndY} L${cx-armInner},${sleeveEndY} L${cx-half+2},${topY+74} Z M${cx+half-8},${topY+14} L${cx+armOuter},${topY+38} L${cx+armOuter-22},${sleeveEndY} L${cx+armInner},${sleeveEndY} L${cx+half-2},${topY+74} Z"/>`;
+      } else {
+        sleeves = `<path d="M${cx-half+8},${topY+10} L${cx-armOuter},${topY+48} L${cx-armOuter+20},${sleeveEndY} L${cx-armOuter+20+cuffHalf*2},${sleeveEndY} L${cx-armInner},${topY+86} L${cx-half+4},${topY+70} Z M${cx+half-8},${topY+10} L${cx+armOuter},${topY+48} L${cx+armOuter-20},${sleeveEndY} L${cx+armOuter-20-cuffHalf*2},${sleeveEndY} L${cx+armInner},${topY+86} L${cx+half-4},${topY+70} Z"/>`;
+      }
+      const neck = d.neckType === 'v' ? `M${cx-25},${topY+1} L${cx},${topY+34} L${cx+25},${topY+1}` : `M${cx-25},${topY+1} Q${cx},${topY+37} ${cx+25},${topY+1}`;
+      let construction = '';
+      if (d.sleeveType === 'raglan') construction = `<path d="M${cx-25},${topY+4} L${cx-half+3},${topY+76} M${cx+25},${topY+4} L${cx+half-3},${topY+76}" class="seam"/>`;
+      else if (d.sleeveType === 'epaulette') construction = `<path d="M${cx-25},${topY+8} L${cx-half+4},${topY+8} M${cx+25},${topY+8} L${cx+half-4},${topY+8} M${cx-half+4},${topY+8} L${cx-half+4},${topY+70} M${cx+half-4},${topY+8} L${cx+half-4},${topY+70}" class="seam"/>`;
+      else if (d.sleeveType === 'setin') construction = `<path d="M${cx-half+3},${topY+18} Q${cx-half-22},${topY+30} ${cx-half-14},${topY+66} M${cx+half-3},${topY+18} Q${cx+half+22},${topY+30} ${cx+half+14},${topY+66}" class="seam"/>`;
+      else construction = `<path d="M${cx-half+4},${topY+18} L${cx-half+4},${topY+70} M${cx+half-4},${topY+18} L${cx+half-4},${topY+70}" class="seam"/>`;
+      const fmt = n => Number(n).toLocaleString('ru-RU', { maximumFractionDigits: 1 });
+      svg.setAttribute('viewBox', '0 0 460 350');
+      svg.innerHTML = `<defs><marker id="jmp-flat-arrow" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 Z" fill="#A84E2D"/></marker><style>.flat-piece{fill:#EFE5D5;stroke:#22362D;stroke-width:2.2;stroke-linejoin:round}.seam{fill:none;stroke:#C4623E;stroke-width:2;stroke-dasharray:5 3}.dim{stroke:#A84E2D;stroke-width:1.2;marker-start:url(#jmp-flat-arrow);marker-end:url(#jmp-flat-arrow)}.ext{stroke:#A84E2D;stroke-width:1;stroke-dasharray:2 2}.dimtext{font: bold 10px Inter,sans-serif;fill:#853B20}.smalltext{font:9px Inter,sans-serif;fill:#22362D}</style></defs>
+        <text x="230" y="16" text-anchor="middle" class="smalltext" style="font-weight:bold;letter-spacing:1px">ТЕХНИЧЕСКИЙ ЭСКИЗ · ПЕРЕД</text>
+        <g class="flat-piece">${sleeves}<path d="${bodyPath}"/></g>${construction}<path d="${neck}" fill="none" stroke="#22362D" stroke-width="2.2"/>
+        <path d="M${cx-half},${bottomY-8} H${cx+half} M${cx-armOuter+20},${sleeveEndY-8} L${cx-armOuter+20+cuffHalf*2},${sleeveEndY-8} M${cx+armOuter-20-cuffHalf*2},${sleeveEndY-8} L${cx+armOuter-20},${sleeveEndY-8}" fill="none" stroke="#22362D" stroke-width="1.5"/>
+        <line x1="${cx+half+9}" y1="${topY+18}" x2="${cx+half+9}" y2="${bottomY}" class="dim"/><line x1="${cx+half}" y1="${topY+18}" x2="${cx+half+14}" y2="${topY+18}" class="ext"/><line x1="${cx+half}" y1="${bottomY}" x2="${cx+half+14}" y2="${bottomY}" class="ext"/>
+        <text x="${cx+half+16}" y="${(topY+bottomY)/2}" class="dimtext" transform="rotate(90 ${cx+half+16} ${(topY+bottomY)/2})">Длина ${fmt(d.totalLenCm)} см</text>
+        <line x1="${cx-half}" y1="${bottomY+12}" x2="${cx+half}" y2="${bottomY+12}" class="dim"/><text x="${cx}" y="${bottomY+25}" text-anchor="middle" class="dimtext">Ширина ${fmt(d.halfBodyCm)} см</text>
+        <text x="18" y="118" class="dimtext">Рукав</text><text x="18" y="132" class="smalltext">${fmt(d.sleeveLenCm)} см</text><line x1="72" y1="126" x2="${cx-armOuter+8}" y2="${Math.min(sleeveEndY-20,190)}" class="ext"/>
+        <text x="350" y="52" class="dimtext">Горловина</text><text x="350" y="65" class="smalltext">${d.neckType === 'v' ? 'V-образная' : 'круглая'} · ${fmt(d.neckCm)} см</text><text x="350" y="88" class="dimtext">Верх рукава</text><text x="350" y="101" class="smalltext">${fmt(d.upperArmCm)} см</text><text x="350" y="124" class="dimtext">Манжета</text><text x="350" y="137" class="smalltext">${fmt(d.cuffCm)} см</text>
+        <text x="230" y="337" text-anchor="middle" class="smalltext">Схема условная, не является выкройкой в масштабе</text>`;
+    }
     function drawJumperBlueprintSVG(d) {
       const svg = document.getElementById('jumper-blueprint-svg');
       if (!svg) return;
