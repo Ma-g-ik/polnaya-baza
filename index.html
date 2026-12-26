@@ -4396,79 +4396,410 @@ const imgHtml = safePhoto
       lastJumperCalculation = { ...m };
       const out = document.getElementById('jmp-instruction-output');
       if (!out) return;
-
-      // Глубина горловины переда: круглая — 0.45 × ШГ, V-образная — 0.9 × ШГ
+    
       const neckType = m.neckType || 'round';
-      const neckWidthCm = m.neckCm || 42;
-      const neckDepthCm = neckType === 'v'
-        ? Math.round(neckWidthCm * 0.9)
-        : Math.round(neckWidthCm * 0.45);
-
-      const decTotal = Math.max(0, m.upperArmSts - m.cuffSts);
-      const decTimes = Math.max(1, Math.floor(decTotal / 2));
-      const decEveryRows = decTimes > 0 ? Math.max(2, Math.floor((m.sleeveRows * 0.8) / decTimes)) : 0;
-
-      let step1 = '';
-      let step2 = '';
-      let step3 = '';
-      let step4 = '';
-
-      if (m.sleeveType === 'raglan') {
-        const lineSts = 2;
-        const remSts = Math.max(16, m.neckSts - lineSts * 4);
-        const rSleeve = Math.max(4, Math.round(remSts * 0.16));
-        const rBack = Math.max(8, Math.round(remSts * 0.34));
-        const rFront = Math.max(8, remSts - rBack - rSleeve * 2);
-        const stepSts = Math.max(1, Math.floor(rSleeve / (m.turnPoints + 1)));
-
-        step1 = `<b>1. Горловина и распределение (сверху вниз):</b><br>Наберите <b>${m.neckSts} п.</b> (${m.neckCm} см), замкните в круг и свяжите резинку 3–4 см. Распределите петли: <b>${rBack} п.</b> спинка, <b>${rFront} п.</b> перед, по <b>${rSleeve} п.</b> рукава и 4 регланные линии по <b>${lineSts} п.</b>`;
-        const turnCount = Math.max(3, Math.min(6, Math.round(m.shortRowsCount / 2)));
-        step2 = `<b>2. Росток и точки разворота (${m.backNeckRaiseCm} см = ${m.shortRowsCount} укороченных рядов):</b><br>До полного перехода на круговое вязание выполните укороченные поворотные ряды. Сделайте <b>${turnCount} точек разворота с каждой стороны</b>, чередуя левую и правую стороны; ориентировочный шаг — <b>${stepSts} п.</b> Каждый следующий проход постепенно захватывает больше петель рукавов и спинки. В точке разворота используйте немецкий способ или обвитие, чтобы не образовались отверстия. После завершения ростка замкните вязание в круг. Горловина переда: ${neckType === 'v' ? 'треугольная (V-образная), глубина ' + neckDepthCm + ' см, убавки по центру' : 'круглая, глубина ' + neckDepthCm + ' см'}. Далее в каждом 2-м круге прибавляйте по 1 п. до и после каждой из 4 регланных линий — всего <b>+8 п. за круг прибавок</b>.`;
-        const raglanPlan=getJumperRaglanPlan(m);
-        const raglanWarning=Math.abs(raglanPlan.bodyDifference)>4?`<div class="mt-3 rounded-xl border border-amber-400 bg-amber-50 p-3 text-amber-900"><b>Проверка расчёта:</b> после прибавок и подрезов получится ${raglanPlan.bodyAtSplit} п., а по меркам требуется ${raglanPlan.bodyTarget} п. Разница — ${raglanPlan.bodyDifference>0?'+':''}${raglanPlan.bodyDifference} п. Не начинайте корпус по этой схеме до корректировки расчёта.</div>`:'';
-        step3=`<b>3. Кокетка и разделение:</b><br>Глубина кокетки — <b>${m.yokeDepthCm} см</b> (около ${raglanPlan.yokeRows} рядов). Выполните <b>${raglanPlan.increaseRounds} кругов прибавок</b>. На каждом рукаве будет ${raglanPlan.sleeveAtSplit} п.; на переде и спинке вместе — ${raglanPlan.bodyBeforeUnderarm} п. Перенесите рукава на вспомогательную нить, наберите по ${raglanPlan.underarmEach} п. подреза. На теле получится <b>${raglanPlan.bodyAtSplit} п.</b> при целевом значении ${raglanPlan.bodyTarget} п. Вяжите до длины ${m.totalLenCm} см только после проверки совпадения чисел.${raglanWarning}`;
-      } else if (m.sleeveType === 'epaulette') {
-        const pogonSts = Math.max(6, Math.round((4.5 * m.stsPerCm) / 2) * 2);
-        const halfNeck = Math.max(12, Math.round((m.neckSts - pogonSts * 2) / 2));
-        const pogonIncreaseCount = Math.max(1, Math.round(m.shoulder * m.stsPerCm));
-        const turnCount = Math.max(3, Math.min(6, Math.round(m.shortRowsCount / 2)));
-        const stepSts = Math.max(1, Math.floor(pogonSts / (turnCount + 1)));
-
-        step1 = `<b>1. Горловина и плечевые погоны (сверху вниз):</b><br>Наберите <b>${m.neckSts} п.</b>, свяжите обвязку горловины около 3 см. Распределите петли симметрично: ориентировочно <b>${halfNeck} п.</b> на спинку, <b>${halfNeck} п.</b> на перед и по <b>${pogonSts} п.</b> на каждый погон. Это предварительное распределение: перед началом вязания проверьте, что сумма участков соответствует набору горловины.`;
-        step2 = `<b>2. Росток и точки разворота (${m.backNeckRaiseCm} см):</b><br>Выполните <b>${m.shortRowsCount} укороченных рядов</b> поворотным вязанием. Сделайте ориентировочно <b>${turnCount} точек разворота с каждой стороны</b>, чередуя левую и правую стороны; начальный шаг — около <b>${stepSts} п.</b>, каждый следующий проход постепенно захватывает больше петель. В точках разворота используйте немецкий способ или обвитие. Одновременно формируйте погоны: в лицевых рядах прибавляйте по 1 п. у каждого внешнего края погона (в сумме до +2 п. за ряд прибавок), распределив примерно <b>${pogonIncreaseCount} пар прибавок</b> по длине плеча <b>${m.shoulder} см</b>. Сам участок укороченных рядов вяжется поворотно; горловина переда: ${neckType === 'v' ? 'треугольная (V-образная), глубина ' + neckDepthCm + ' см, убавки по центру' : 'круглая, глубина ' + neckDepthCm + ' см'}. После завершения формирования плечевой зоны переходите к круговому вязанию. <button type="button" onclick="openConstructionModal()" class="mt-3 inline-flex items-center gap-2 rounded-xl bg-forest-800 px-4 py-2.5 text-white font-semibold hover:bg-forest-900">⌕ Открыть подробную схему на весь экран</button>`;
-        step3 = `<b>3. Формирование рукавов, пройма и тело по кругу:</b><br>По краям сформированных погонов поднимайте петли и постепенно формируйте верх рукавов до расчётного ориентира <b>${m.upperArmCm} см</b> (${m.upperArmSts} п.). На глубине проймы <b>${m.yokeDepthCm} см</b> отделите рукава, доберите подрезы по 6 п. и соедините корпус в круг. Далее вяжите тело по кругу до <b>${m.totalLenCm} см</b>. Количество петель рукава и подреза обязательно сверяйте с фактической геометрией погона: текущая модель не рассчитывает точную форму оката и проймы.`;
-      } else if (m.sleeveType === 'dropped') {
-        const shoulderSts = Math.round(m.shoulder * m.stsPerCm);
-        const neckCutSts = Math.max(16, m.halfBodySts - shoulderSts * 2);
-
-        step1 = `<b>1. Спинка со скосом плеча (снизу вверх):</b><br>Наберите <b>${m.halfBodySts} п.</b> (ширина ${m.halfBodyCm} см), свяжите резинку 5 см и вяжите прямо до высоты <b>${m.totalLenCm - 3} см</b>. На последних 3 см выполните скос плеча (${shoulderSts} п. в 3–4 приема укороченными рядами) и углубление ростка спинки на <b>${Math.round(m.backNeckRaiseCm * 0.5 * 10) / 10} см</b> (${neckCutSts} п.).`;
-        step2 = `<b>2. Перед с углублением горловины (росток):</b><br>Наберите <b>${m.halfBodySts} п.</b> и вяжите аналогично спинке. За <b>${m.backNeckRaiseCm + 3} см</b> до конца закройте центральные ${Math.round(neckCutSts * 0.45)} п. и убавляйте по краям выреза в каждом 2-м ряду до оставшихся ${shoulderSts} п. плеча. Сшейте плечевые швы. Горловина переда: ${neckType === 'v' ? 'треугольная (V-образная), глубина ' + neckDepthCm + ' см, убавки по центру' : 'круглая, глубина ' + neckDepthCm + ' см'}.`;
-        step3 = `<b>3. Прямая пройма и спущенный рукав:</b><br>Отступите от плечевого шва вниз по <b>${Math.round(m.upperArmCm / 2)} см</b> с каждой стороны и поднимите по краю проймы <b>${m.upperArmSts} п.</b> Вяжите рукав по кругу вниз с убавками к манжете.`;
-      } else {
-        // Классический вшивной рукав
-        const armholeBindOff = Math.max(4, Math.round(m.halfBodySts * 0.08));
-        const shoulderSts = Math.round(m.shoulder * m.stsPerCm);
-
-        step1 = `<b>1. Спинка с проймой и ростком (снизу вверх):</b><br>Наберите <b>${m.halfBodySts} п.</b> (${m.halfBodyCm} см). На высоте <b>${m.totalLenCm - m.yokeDepthCm} см</b> закройте с обеих сторон для пройм по ${armholeBindOff} п., затем 3–2–1 п. На высоте <b>${m.totalLenCm - 2.5} см</b> сформируйте росток спинки (закройте центральные петли) и скос плеча по <b>${shoulderSts} п.</b>`;
-        step2 = `<b>2. Перед и разница с ростком:</b><br>Вяжите перед на <b>${m.halfBodySts} п.</b> с аналогичными убавками проймы. Вырез горловины переда начните на <b>${m.backNeckRaiseCm} см</b> ниже, чем на спинке (разница на росток), выполнив ${neckType === 'v' ? 'V-образный вырез с убавками по центру' : 'плавное закругление круглого выреза'} (глубина ${neckDepthCm} см).`;
-        step3 = `<b>3. Вшивной рукав с окатом:</b><br>Наберите <b>${m.cuffSts} п.</b> (${m.cuffCm} см), свяжите манжету и равномерно прибавьте петли до <b>${m.upperArmSts} п.</b> (${m.upperArmCm} см). На высоте <b>${Math.max(10, m.sleeveLenCm - 13)} см</b> сформируйте окат рукава плавными убавками и вшейте в пройму.`;
-      }
-
-      if (m.sleeveType !== 'epaulette') { step2 += '<br><button type="button" onclick="openConstructionModal()" class="mt-3 inline-flex items-center gap-2 rounded-xl bg-forest-800 px-4 py-2.5 text-white font-semibold hover:bg-forest-900">⌕ Открыть подробную схему на весь экран</button>'; }
-
-      step4 = `<b>4. Рукава (${m.sleeveLenCm} см) и финальная ВТО:</b><br>Вяжите каждый рукав на <b>${m.upperArmSts} п.</b>` +
-        (decTotal > 0
-          ? `, равномерно убавляя по 2 п. каждые <b>${decEveryRows} р.</b> (${decTimes} раз) до <b>${m.cuffSts} п.</b> (${m.cuffCm} см).`
-          : ` ровно без убавок до манжеты (${m.cuffSts} п.).`) +
-        ` Закончите резинкой 4–5 см, закройте петли эластичным способом и проведите влажно-тепловую обработку.`;
-
-      out.innerHTML = `
-        <div class="md:col-span-2 rounded-xl bg-forest-800 text-cream-50 px-4 py-3 text-sm font-semibold">Вяжите по порядку. После каждого этапа сверяйте число петель и длину.</div>
-        <section class="p-4 rounded-2xl bg-cream-50 border border-cream-200"><div class="text-[11px] uppercase tracking-wide text-terracotta-600 font-bold mb-2">Этап 1 из 4</div>${step1}</section>
-        <section class="p-4 rounded-2xl bg-cream-50 border border-cream-200"><div class="text-[11px] uppercase tracking-wide text-terracotta-600 font-bold mb-2">Этап 2 из 4</div>${step2}</section>
-        <section class="md:col-span-2 p-4 rounded-2xl bg-cream-50 border border-cream-200"><div class="text-[11px] uppercase tracking-wide text-terracotta-600 font-bold mb-2">Этап 3 из 4</div>${step3}</section>
-        <section class="md:col-span-2 p-4 rounded-2xl bg-cream-50 border border-cream-200"><div class="text-[11px] uppercase tracking-wide text-terracotta-600 font-bold mb-2">Этап 4 из 4</div>${step4}</section>
+      const g = m.stsPerCm || 2.1;
+      const rg = m.rowsPerCm || 2.8;
+      const round = n => Math.round(n * 10) / 10;
+    
+      // --- Сводная карточка ---
+      const summary = `
+        <div class="col-span-full rounded-2xl bg-forest-800 text-cream-50 p-4 sm:p-5">
+          <div class="text-xs uppercase tracking-wider text-ochre-500 font-bold mb-2">Пряжа, спицы и плотность</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div><span class="text-cream-200">Плотность:</span><br><b>${round(g * 10)} п. × ${round(rg * 10)} р. / 10 см</b></div>
+            <div><span class="text-cream-200">Тип рукава:</span><br><b>${({ raglan: 'Реглан', epaulette: 'Реглан-погон', dropped: 'Спущенное плечо', setin: 'Вшивной' })[m.sleeveType] || '—'}</b></div>
+            <div><span class="text-cream-200">Горловина:</span><br><b>${neckType === 'v' ? 'Треугольная (V)' : 'Круглая'}</b></div>
+            <div><span class="text-cream-200">Расход:</span><br><b>~${m.totalMeters || 0} м / ${m.totalGrams || 0} г</b></div>
+          </div>
+        </div>
       `;
+    
+      // --- Собираем шаги ---
+      let steps = [];
+      if (m.sleeveType === 'raglan') steps = buildRaglanSteps(m, g, rg, round, neckType);
+      else if (m.sleeveType === 'epaulette') steps = buildEpauletteSteps(m, g, rg, round, neckType);
+      else if (m.sleeveType === 'dropped') steps = buildDroppedSteps(m, g, rg, round, neckType);
+      else steps = buildSetinSteps(m, g, rg, round, neckType);
+    
+      // --- Чекбоксы сохраняются ---
+      const saved = (() => { try { return JSON.parse(localStorage.getItem('jmp_steps_done') || '{}'); } catch { return {}; } })();
+    
+      const stepsHtml = steps.map((s, i) => {
+        const key = `${m.sleeveType}_${i}`;
+        const checked = saved[key] ? 'checked' : '';
+        return `
+          <div class="rounded-2xl bg-cream-50 border border-cream-300 p-4 sm:p-5 space-y-3">
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" ${checked} onchange="toggleJmpStep('${key}', this.checked)" class="mt-1 rounded text-terracotta-500 focus:ring-terracotta-500" />
+              <div class="flex-1 min-w-0">
+                <div class="font-semibold text-forest-900 text-sm">${s.title}</div>
+                <div class="text-xs text-forest-700 leading-relaxed mt-1">${s.text}</div>
+              </div>
+            </label>
+            ${s.svg ? `<div class="rounded-xl bg-white border border-cream-200 p-2 sm:p-3 overflow-x-auto">${s.svg}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    
+      // --- Кнопки внизу ---
+      const footer = `
+        <div class="col-span-full flex flex-wrap gap-2 justify-between pt-2">
+          <button type="button" onclick="scrollToJumperBlueprint()" class="px-4 py-2.5 rounded-xl bg-cream-100 border border-cream-300 hover:border-forest-700 text-forest-900 text-xs font-semibold">
+            ← К схеме измерений
+          </button>
+          <button type="button" onclick="sendJumperToWorkshopCounters()" class="px-4 py-2.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-xs font-semibold">
+            Отправить в счётчики Мастерской →
+          </button>
+        </div>
+      `;
+    
+      out.innerHTML = summary + stepsHtml + footer;
+    }
+    
+    function toggleJmpStep(key, checked) {
+      try {
+        const saved = JSON.parse(localStorage.getItem('jmp_steps_done') || '{}');
+        saved[key] = checked;
+        localStorage.setItem('jmp_steps_done', JSON.stringify(saved));
+      } catch (e) {}
+    }
+    
+    function scrollToJumperBlueprint() {
+      document.getElementById('jumper-blueprint-svg')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    
+    function sendJumperToWorkshopCounters() {
+      if (!lastJumperCalculation) { showToast('Сначала сгенерируйте модель', 'info'); return; }
+      const m = lastJumperCalculation;
+      appState.workshop.totalGoal = m.totalBodyRows || 0;
+      appState.workshop.rapportMax = 8;
+      appState.workshop.shapingGoal = Math.max(1, Math.round((m.upperArmSts - m.cuffSts) / 2) || 1);
+      appState.workshop.shapingEvery = Math.max(1, Math.round(m.sleeveRows / appState.workshop.shapingGoal) || 1);
+      saveState();
+      updateWorkshopUI();
+      switchMainTab('workshop');
+      showToast('Параметры отправлены в счётчики Мастерской', 'success');
+    }
+    
+    const JMP_COLORS = { bg: '#FDFBF7', line: '#22362D', accent: '#C4623E', soft: '#EFE5D5', rib: '#F7F2E9', green: '#27734F' };
+    
+    function svgDefs(prefix) {
+      return `
+        <defs>
+          <pattern id="${prefix}-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M20 0H0V20" fill="none" stroke="#EFE5D5" stroke-width="1"/>
+          </pattern>
+          <marker id="${prefix}-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+            <path d="M0,0 L7,3.5 L0,7 Z" fill="#C4623E"/>
+          </marker>
+          <marker id="${prefix}-arrow-start" markerWidth="7" markerHeight="7" refX="2" refY="3.5" orient="auto">
+            <path d="M7,0 L0,3.5 L7,7 Z" fill="#C4623E"/>
+          </marker>
+        </defs>
+      `;
+    }
+    
+    function svgWrap(prefix, w, h, body, label) {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${label}" style="max-width:100%;height:auto;font-family:Inter,sans-serif">
+        ${svgDefs(prefix)}
+        <rect width="${w}" height="${h}" fill="#FDFBF7"/>
+        <rect width="${w}" height="${h}" fill="url(#${prefix}-grid)" opacity="0.5"/>
+        ${body}
+      </svg>`;
+    }
+    
+    function buildRaglanSteps(m, g, rg, round, neckType) {
+      const line = 2;
+      const free = Math.max(16, m.neckSts - 8);
+      const sleeve0 = Math.max(4, Math.round(free * 0.16));
+      const back0 = Math.max(8, Math.round(free * 0.34));
+      const front0 = Math.max(8, free - back0 - sleeve0 * 2);
+      const incRounds = Math.ceil(Math.max(0, m.upperArmSts - sleeve0) / 2);
+      const yokeRows = Math.max(1, Math.round(m.yokeDepthCm * rg));
+      const turnCount = Math.max(3, Math.min(6, Math.round(m.shortRowsCount / 2)));
+      const stepSts = Math.max(1, Math.floor(sleeve0 / (turnCount + 1)));
+    
+      // SVG 1: Распределение петель
+      const W1 = 400, H1 = 400, cx1 = 200, cy1 = 200, R1 = 140;
+      const svg1 = svgWrap('r1', W1, H1, `
+        <circle cx="${cx1}" cy="${cy1}" r="${R1}" fill="#FDFBF7" stroke="${JMP_COLORS.line}" stroke-width="3"/>
+        <line x1="${cx1}" y1="${cy1 - 40}" x2="${cx1}" y2="${cy1 - R1}" stroke="${JMP_COLORS.accent}" stroke-width="3" stroke-dasharray="6 4"/>
+        <line x1="${cx1}" y1="${cy1 + 40}" x2="${cx1}" y2="${cy1 + R1}" stroke="${JMP_COLORS.accent}" stroke-width="3" stroke-dasharray="6 4"/>
+        <line x1="${cx1 - 40}" y1="${cy1}" x2="${cx1 - R1}" y2="${cy1}" stroke="${JMP_COLORS.accent}" stroke-width="3" stroke-dasharray="6 4"/>
+        <line x1="${cx1 + 40}" y1="${cy1}" x2="${cx1 + R1}" y2="${cy1}" stroke="${JMP_COLORS.accent}" stroke-width="3" stroke-dasharray="6 4"/>
+        <circle cx="${cx1}" cy="${cy1}" r="40" fill="#F7F2E9" stroke="${JMP_COLORS.line}" stroke-width="2.5"/>
+        <text x="${cx1}" y="${cy1 - 4}" text-anchor="middle" font-size="12" font-weight="700" fill="${JMP_COLORS.line}">${m.neckSts} п.</text>
+        <text x="${cx1}" y="${cy1 + 12}" text-anchor="middle" font-size="9" fill="#2E473B">горловина</text>
+        <text x="${cx1}" y="${cy1 - R1 + 24}" text-anchor="middle" font-size="13" font-weight="700" fill="${JMP_COLORS.line}">СПИНКА</text>
+        <text x="${cx1}" y="${cy1 - R1 + 42}" text-anchor="middle" font-size="12" font-weight="700" fill="${JMP_COLORS.accent}">${back0} п.</text>
+        <text x="${cx1}" y="${cy1 + R1 - 28}" text-anchor="middle" font-size="13" font-weight="700" fill="${JMP_COLORS.line}">ПЕРЕД</text>
+        <text x="${cx1}" y="${cy1 + R1 - 10}" text-anchor="middle" font-size="12" font-weight="700" fill="${JMP_COLORS.accent}">${front0} п.</text>
+        <text x="${cx1 - R1 + 18}" y="${cy1 - 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${JMP_COLORS.line}">РУКАВ</text>
+        <text x="${cx1 - R1 + 18}" y="${cy1 + 12}" text-anchor="middle" font-size="11" font-weight="700" fill="${JMP_COLORS.accent}">${sleeve0} п.</text>
+        <text x="${cx1 + R1 - 18}" y="${cy1 - 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${JMP_COLORS.line}">РУКАВ</text>
+        <text x="${cx1 + R1 - 18}" y="${cy1 + 12}" text-anchor="middle" font-size="11" font-weight="700" fill="${JMP_COLORS.accent}">${sleeve0} п.</text>
+        <text x="${cx1}" y="${cy1 - R1 - 10}" text-anchor="middle" font-size="10" fill="${JMP_COLORS.accent}">4 линии × ${line} п.</text>
+      `, 'Распределение петель реглана');
+    
+      // SVG 2: Росток и горловина
+      const W2 = 480, H2 = 300, cx2 = 240, cy2 = 150;
+      const turnPts = [];
+      for (let i = 1; i <= turnCount; i++) {
+        const t = i / (turnCount + 1);
+        turnPts.push({ x: cx2 - 160 + 320 * t, y: cy2 - 60 - (i * 8), n: i, side: i % 2 === 1 ? 'Л' : 'П' });
+      }
+      const turnSvg = turnPts.map(p => `
+        <circle cx="${p.x}" cy="${p.y}" r="10" fill="${JMP_COLORS.accent}" stroke="#fff" stroke-width="2"/>
+        <text x="${p.x}" y="${p.y + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${p.n}</text>
+        <text x="${p.x}" y="${p.y + 24}" text-anchor="middle" font-size="10" fill="${JMP_COLORS.line}">${p.side}</text>
+      `).join('');
+      const svg2 = svgWrap('r2', W2, H2, `
+        <ellipse cx="${cx2}" cy="${cy2}" rx="180" ry="50" fill="#FDFBF7" stroke="${JMP_COLORS.line}" stroke-width="3"/>
+        <text x="${cx2}" y="${cy2 + 4}" text-anchor="middle" font-size="13" font-weight="700" fill="${JMP_COLORS.line}">ГОРЛОВИНА · ${m.neckSts} п.</text>
+        <text x="${cx2}" y="${cy2 + 22}" text-anchor="middle" font-size="10" fill="#2E473B">${neckType === 'v' ? 'V-образная' : 'круглая'}</text>
+        <path d="M ${cx2 - 160} ${cy2 - 60} Q ${cx2} ${cy2 - 120} ${cx2 + 160} ${cy2 - 60}" fill="none" stroke="#E0A458" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <text x="${cx2}" y="${cy2 - 108}" text-anchor="middle" font-size="11" font-weight="700" fill="#853B20">Росток ${round(m.backNeckRaiseCm)} см · ${m.shortRowsCount} р.</text>
+        ${turnSvg}
+        <text x="${cx2}" y="${cy2 + 90}" text-anchor="middle" font-size="10" fill="${JMP_COLORS.accent}">Точки разворота (${turnCount} на сторону, шаг ~${stepSts} п.)</text>
+      `, 'Росток и горловина');
+    
+      // SVG 3: Ритм прибавок реглана
+      const W3 = 480, H3 = 280;
+      const incMarks = Array.from({ length: Math.min(incRounds, 12) }, (_, i) => {
+        const x = 60 + i * 30;
+        return `<path d="M ${x} 120 l -6 -10 m 6 10 l 6 -10" stroke="${JMP_COLORS.green}" stroke-width="2.5" fill="none"/>`;
+      }).join('');
+      const svg3 = svgWrap('r3', W3, H3, `
+        <text x="24" y="28" font-size="12" font-weight="700" fill="${JMP_COLORS.line}">Ритм прибавок реглана</text>
+        <text x="24" y="46" font-size="10" fill="#2E473B">${incRounds} кругов · ${yokeRows} р. кокетки · высота ${round(m.yokeDepthCm)} см</text>
+        <line x1="40" y1="80" x2="440" y2="80" stroke="${JMP_COLORS.line}" stroke-width="1.5"/>
+        <text x="40" y="74" font-size="10" fill="${JMP_COLORS.line}">V — круг с прибавками</text>
+        ${incMarks}
+        <line x1="40" y1="160" x2="440" y2="160" stroke="${JMP_COLORS.line}" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="40" y="154" font-size="10" fill="${JMP_COLORS.line}">— ряд без прибавок</text>
+        <text x="24" y="200" font-size="11" fill="${JMP_COLORS.line}">Шаг: каждые ~${Math.max(2, Math.floor(yokeRows / Math.max(1, incRounds) / 2) * 2)} р.</text>
+        <text x="24" y="220" font-size="11" fill="${JMP_COLORS.accent}">+8 п. за круг (по +2 п. на рукав)</text>
+      `, 'Ритм прибавок реглана');
+    
+      // SVG 4: Подрезы
+      const W4 = 400, H4 = 240;
+      const podrezSts = 6;
+      const svg4 = svgWrap('r4', W4, H4, `
+        <text x="20" y="24" font-size="12" font-weight="700" fill="${JMP_COLORS.line}">Отделение рукавов и подрезы</text>
+        <rect x="100" y="60" width="200" height="140" rx="20" fill="#F7F2E9" stroke="${JMP_COLORS.line}" stroke-width="2.5"/>
+        <text x="200" y="130" text-anchor="middle" font-size="13" font-weight="700" fill="${JMP_COLORS.line}">ТЕЛО · ${m.bodyTotalSts - 12} п.</text>
+        <path d="M 80 70 L 120 70 L 120 110 L 80 110 Z" fill="${JMP_COLORS.accent}" opacity="0.3" stroke="${JMP_COLORS.accent}" stroke-width="2"/>
+        <path d="M 320 70 L 280 70 L 280 110 L 320 110 Z" fill="${JMP_COLORS.accent}" opacity="0.3" stroke="${JMP_COLORS.accent}" stroke-width="2"/>
+        <text x="100" y="58" text-anchor="middle" font-size="10" font-weight="700" fill="${JMP_COLORS.accent}">подрез ${podrezSts} п.</text>
+        <text x="300" y="58" text-anchor="middle" font-size="10" font-weight="700" fill="${JMP_COLORS.accent}">подрез ${podrezSts} п.</text>
+        <line x1="140" y1="180" x2="260" y2="180" stroke="${JMP_COLORS.accent}" stroke-width="1.4" marker-start="url(#r4-arrow-start)" marker-end="url(#r4-arrow)"/>
+        <text x="200" y="198" text-anchor="middle" font-size="10" font-weight="700" fill="${JMP_COLORS.accent}">подрез ${podrezSts} п.</text>
+      `, 'Подрезы');
+    
+      return [
+        { title: '1. Набор на горловину', text: `Наберите <b>${m.neckSts} п.</b> (${m.neckCm} см). Замкните в круг, свяжите резинку 3–4 см. Распределите: спинка <b>${back0} п.</b>, перед <b>${front0} п.</b>, рукава по <b>${sleeve0} п.</b>, 4 линии по <b>${line} п.</b>`, svg: svg1 },
+        { title: '2. Росток укороченными рядами', text: `Выполните <b>${turnCount} точек разворота</b> на каждом рукаве с шагом ~${stepSts} п. (${m.shortRowsCount} р. ≈ ${round(m.backNeckRaiseCm)} см). После разворота — «обернуть и повернуть» или немецкий разворот. Горловина: <b>${neckType === 'v' ? 'треугольная (V)' : 'круглая'}</b>.`, svg: svg2 },
+        { title: '3. Кокетка по кругу', text: `Продолжайте круговые ряды с прибавками у регланных линий. Всего <b>${incRounds} кругов</b> прибавок, высота кокетки <b>${round(m.yokeDepthCm)} см</b> (~${yokeRows} р.). Прибавка за круг: +8 п. (по +2 п. на рукав).`, svg: svg3 },
+        { title: '4. Отделение рукавов и подрезы', text: `Отделите рукава на доп. нить. Доберите по <b>${podrezSts} п.</b> на подрезы с каждой стороны. Вяжите тело по кругу до <b>${m.totalLenCm} см</b> (${m.totalBodyRows} р.).`, svg: svg4 },
+        { title: '5. Рукава и ВТО', text: `Вяжите каждый рукав на <b>${m.upperArmSts} п.</b> по кругу, убавляя по 2 п. каждые ~${Math.max(2, Math.round((m.sleeveRows * 0.8) / Math.max(1, Math.floor((m.upperArmSts - m.cuffSts) / 2))))} р. до <b>${m.cuffSts} п.</b> (${m.cuffCm} см). Закончите резинкой 4–5 см. Проведите ВТО.` }
+      ];
+    }
+    
+    function buildEpauletteSteps(m, g, rg, round, neckType) {
+      const pogonSts = Math.max(6, Math.round((4.5 * g) / 2) * 2);
+      const halfNeck = Math.max(12, Math.round((m.neckSts - pogonSts * 2) / 2));
+      const raises = Math.max(1, Math.round(m.shoulder * g));
+      const turnCount = Math.max(3, Math.min(6, Math.round(m.shortRowsCount / 2)));
+      const stepSts = Math.max(1, Math.floor(pogonSts / (turnCount + 1)));
+      const bodyInc = Math.max(1, Math.round((m.upperArmSts - pogonSts) / 2));
+      const sleeveInc = bodyInc;
+    
+      // SVG 1: Распределение с погонами
+      const W1 = 460, H1 = 360, cx1 = 230, cy1 = 180;
+      const pogonY = 70, pogonH = 28, pogonW = 120;
+      const svg1 = svgWrap('e1', W1, H1, `
+        <ellipse cx="${cx1}" cy="130" rx="120" ry="34" fill="#FDFBF7" stroke="${JMP_COLORS.line}" stroke-width="3"/>
+        <text x="${cx1}" y="126" text-anchor="middle" font-size="12" font-weight="700" fill="${JMP_COLORS.line}">ГОРЛОВИНА · ${m.neckSts} п.</text>
+        <text x="${cx1}" y="142" text-anchor="middle" font-size="10" fill="#2E473B">${neckType === 'v' ? 'V-образная' : 'круглая'}</text>
+        <rect x="${cx1 - pogonW - 20}" y="${pogonY}" width="${pogonW}" height="${pogonH}" rx="6" fill="${JMP_COLORS.accent}" opacity="0.3" stroke="${JMP_COLORS.accent}" stroke-width="2"/>
+        <text x="${cx1 - pogonW / 2 - 20}" y="${pogonY + 18}" text-anchor="middle" font-size="11" font-weight="700" fill="#853B20">ПОГОН</text>
+        <rect x="${cx1 + 20}" y="${pogonY}" width="${pogonW}" height="${pogonH}" rx="6" fill="${JMP_COLORS.accent}" opacity="0.3" stroke="${JMP_COLORS.accent}" stroke-width="2"/>
+        <text x="${cx1 + pogonW / 2 + 20}" y="${pogonY + 18}" text-anchor="middle" font-size="11" font-weight="700" fill="#853B20">ПОГОН</text>
+        <rect x="${cx1 - 130}" y="170" width="260" height="140" rx="30" fill="#F7F2E9" stroke="${JMP_COLORS.line}" stroke-width="2.5"/>
+        <text x="${cx1}" y="240" text-anchor="middle" font-size="14" font-weight="700" fill="${JMP_COLORS.line}">СПИНКА · ${halfNeck} п.</text>
+        <text x="${cx1}" y="262" text-anchor="middle" font-size="11" fill="${JMP_COLORS.accent}">+${bodyInc} пар прибавок тела</text>
+      `, 'Распределение петель реглан-погона');
+    
+      // SVG 2: Росток с разворотами
+      const W2 = 480, H2 = 300, cx2 = 240, cy2 = 150;
+      const turnPts = [];
+      for (let i = 1; i <= turnCount; i++) {
+        const t = i / (turnCount + 1);
+        turnPts.push({ x: cx2 - 160 + 320 * t, y: cy2 - 60 - (i * 8), n: i, side: i % 2 === 1 ? 'Л' : 'П' });
+      }
+      const turnSvg = turnPts.map(p => `
+        <circle cx="${p.x}" cy="${p.y}" r="10" fill="${JMP_COLORS.accent}" stroke="#fff" stroke-width="2"/>
+        <text x="${p.x}" y="${p.y + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${p.n}</text>
+        <text x="${p.x}" y="${p.y + 24}" text-anchor="middle" font-size="10" fill="${JMP_COLORS.line}">${p.side}</text>
+      `).join('');
+      const svg2 = svgWrap('e2', W2, H2, `
+        <ellipse cx="${cx2}" cy="${cy2}" rx="180" ry="50" fill="#FDFBF7" stroke="${JMP_COLORS.line}" stroke-width="3"/>
+        <text x="${cx2}" y="${cy2 + 4}" text-anchor="middle" font-size="13" font-weight="700" fill="${JMP_COLORS.line}">ГОРЛОВИНА · ${m.neckSts} п.</text>
+        <path d="M ${cx2 - 160} ${cy2 - 60} Q ${cx2} ${cy2 - 120} ${cx2 + 160} ${cy2 - 60}" fill="none" stroke="#E0A458" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <text x="${cx2}" y="${cy2 - 108}" text-anchor="middle" font-size="11" font-weight="700" fill="#853B20">Росток ${round(m.backNeckRaiseCm)} см · ${m.shortRowsCount} р.</text>
+        ${turnSvg}
+        <text x="${cx2}" y="${cy2 + 90}" text-anchor="middle" font-size="10" fill="${JMP_COLORS.accent}">Развороты попеременно Л/П, шаг ~${stepSts} п.</text>
+      `, 'Росток реглан-погона');
+    
+      // SVG 3: Ритм прибавок (тело → рукав)
+      const W3 = 480, H3 = 280;
+      const bodyMarks = Array.from({ length: Math.min(bodyInc, 8) }, (_, i) => {
+        const x = 60 + i * 30;
+        return `<path d="M ${x} 100 l -6 -10 m 6 10 l 6 -10" stroke="${JMP_COLORS.accent}" stroke-width="2.5" fill="none"/>`;
+      }).join('');
+      const sleeveMarks = Array.from({ length: Math.min(sleeveInc, 8) }, (_, i) => {
+        const x = 60 + i * 30;
+        return `<path d="M ${x} 180 l -6 -10 m 6 10 l 6 -10" stroke="${JMP_COLORS.green}" stroke-width="2.5" fill="none"/>`;
+      }).join('');
+      const svg3 = svgWrap('e3', W3, H3, `
+        <text x="24" y="28" font-size="12" font-weight="700" fill="${JMP_COLORS.line}">Ритм прибавок реглан-погона</text>
+        <text x="24" y="46" font-size="10" fill="#2E473B">Погон: ${raises} пар · тело: ${bodyInc} · рукав: ${sleeveInc}</text>
+        <text x="40" y="94" font-size="10" font-weight="700" fill="${JMP_COLORS.accent}">Прибавки ТЕЛА (${bodyInc} пар)</text>
+        ${bodyMarks}
+        <line x1="40" y1="140" x2="440" y2="140" stroke="${JMP_COLORS.line}" stroke-width="1" stroke-dasharray="4 3"/>
+        <text x="40" y="174" font-size="10" font-weight="700" fill="${JMP_COLORS.green}">Прибавки РУКАВА (${sleeveInc} пар)</text>
+        ${sleeveMarks}
+        <text x="24" y="240" font-size="10" fill="${JMP_COLORS.line}">Сначала — по телу, затем — по рукаву. Подрезы: 6 п. с каждой стороны.</text>
+      `, 'Ритм прибавок реглан-погона');
+    
+      // SVG 4: Подрезы
+      const W4 = 400, H4 = 240;
+      const svg4 = svgWrap('e4', W4, H4, `
+        <text x="20" y="24" font-size="12" font-weight="700" fill="${JMP_COLORS.line}">Отделение рукавов и подрезы</text>
+        <rect x="100" y="60" width="200" height="140" rx="20" fill="#F7F2E9" stroke="${JMP_COLORS.line}" stroke-width="2.5"/>
+        <text x="200" y="130" text-anchor="middle" font-size="13" font-weight="700" fill="${JMP_COLORS.line}">ТЕЛО</text>
+        <path d="M 80 70 L 120 70 L 120 110 L 80 110 Z" fill="${JMP_COLORS.accent}" opacity="0.3"
+    ="${JMP_COLORS.accent}" stroke-width="2"/>
+        <path d="M 320 70 L 280 70 L 280 110 L 320 110 Z" fill="${JMP_COLORS.accent}" opacity="0.3" stroke="${JMP_COLORS.accent}" stroke-width="2"/>
+        <text x="100" y="58" text-anchor="middle" font-size="10" font-weight="700" fill="${JMP_COLORS.accent}">подрез 6 п.</text>
+        <text x="300" y="58" text-anchor="middle" font-size="10" font-weight="700" fill="${JMP_COLORS.accent}">подрез 6 п.</text>
+      `, 'Подрезы реглан-погона');
+    
+      return [
+        { title: '1. Горловина и погоны', text: `Наберите <b>${m.neckSts} п.</b>, свяжите обвязку 3 см. Разделите: спинка <b>${halfNeck} п.</b>, перед <b>${halfNeck} п.</b>, два погона по <b>${pogonSts} п.</b>`, svg: svg1 },
+        { title: '2. Росток и развороты', text: `Вяжите поворотными рядами <b>${m.shortRowsCount} р.</b> (${round(m.backNeckRaiseCm)} см). Выполните <b>${turnCount} точек разворота</b> попеременно Л/П с шагом ~${stepSts} п.`, svg: svg2 },
+        { title: '3. Прибавки погона', text: `В лицевых рядах прибавляйте по 1 п. с обеих сторон каждого погона — всего <b>${raises} пар</b> на длину плеча ${m.shoulder} см.`, svg: svg3 },
+        { title: '4. Пройма и подрезы', text: `После длины погона — прибавки для рукавов: <b>${sleeveInc} пар</b>. На глубине ${round(m.yokeDepthCm)} см отделите рукава, доберите по <b>6 п.</b> на подрезы.`, svg: svg4 },
+        { title: '5. Тело и рукава по кругу', text: `Вяжите тело по кругу до <b>${m.totalLenCm} см</b>. Рукава — от подреза вниз, убавляя до <b>${m.cuffSts} п.</b> Закончите резинкой и ВТО.` }
+      ];
+    }
+    
+    
+    function buildDroppedSteps(m, g, rg, round, neckType) {
+      const shoulderSts = Math.round(m.shoulder * g);
+      const armRows = Math.round(m.yokeDepthCm * rg);
+      const dec = Math.max(0, Math.floor((m.upperArmSts - m.cuffSts) / 2));
+      const sleeveRows = Math.round(m.sleeveLenCm * rg);
+      const interval = dec ? Math.max(2, Math.floor(sleeveRows / dec / 2) * 2) : 0;
+    
+      // SVG 1: Спинка/перед со скосом плеча
+      const W1 = 460, H1 = 420, cx1 = 230;
+      const bodyTop = 80, bodyBot = 380, bodyW = 220;
+      const bodyX = cx1 - bodyW / 2;
+      const armholeY = bodyTop + 80;
+      const svg1 = svgWrap('d1', W1, H1, `
+        <text x="20" y="24" font-size="12" font-weight="700" fill="${JMP_COLORS.line}">Спинка / перед (снизу вверх)</text>
+        <rect x="${bodyX}" y="${bodyTop}" width="${bodyW}" height="${bodyBot - bodyTop}" fill="#F7F2E9" stroke="${JMP_COLORS.line}" stroke-width="2.5"/>
+        <path d="M ${bodyX} ${bodyTop} L ${bodyX + 30} ${bodyTop - 24} L ${bodyX + bodyW - 30} ${bodyTop - 24} L ${bodyX + bodyW} ${bodyTop}" fill="${JMP_COLORS.accent}" opacity="0.15" stroke="${JMP_COLORS.accent}" stroke-width="2" stroke-dasharray="5 3"/>
+        <text x="${cx1}" y="${bodyTop - 34}" text-anchor="middle" font-size="10" font-weight="700" fill="${JMP_COLORS.accent}">Скос плеча: ${m.shoulder} см (${shoulderSts} п.)</text>
+        <line x1="${bodyX - 20}" y1="${bodyTop}" x2="${bodyX - 20}" y2="${armholeY}" stroke="${JMP_COLORS.line}" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <text x="${bodyX - 28}" y="${(bodyTop + armholeY) / 2}" text-anchor="end" font-size="10" fill="${JMP_COLORS.line}">Пройма ${round(m.yokeDepthCm)} см</text>
+        <text x="${bodyX - 28}" y="${(bodyTop + armholeY) / 2 + 14}" text-anchor="end" font-size="9" fill="${JMP_COLORS.accent}">${armRows} р.</text>
+        <text x="${cx1}" y="${bodyBot / 2 + 20}" text-anchor="middle" font-size="13" font-weight="700" fill="${JMP_COLORS.line}">${m.halfBodySts} п.</text>
+        <text x="${cx1}" y="${bodyBot / 2 + 40}" text-anchor="middle" font-size="10" fill="#2E473B">ширина ${m.halfBodyCm} см</text>
+        <line x1="${bodyX}" y1="${bodyBot + 20}" x2="${bodyX + bodyW}" y2="${bodyBot + 20}" stroke="${JMP_COLORS.accent}" stroke-width="1.4" marker-start="url(#d1-arrow-start)" marker-end="url(#d1-arrow)"/>
+        <text x="${cx1}" y="${bodyBot + 38}" text-anchor="middle" font-size="10" font-weight="700" fill="${JMP_COLORS.accent}">${m.halfBodySts} п. / ${m.halfBodyCm} см</text>
+        <text x="${cx1}" y="${bodyTop + 40}" text-anchor="middle" font-size="11" font-weight="700" fill="${JMP_COLORS.line}">Горловина: ${neckType === 'v' ? 'V' : 'круглая'}</text>
+      `, 'Спинка/перед спущенного плеча');
+    
+      // SVG 2: Рукав-трапеция
+      const W2 = 420, H2 = 360, cx2 = 210;
+      const slvTop = 70, slvBot = 300, slvTopW = 120, slvBotW = 80;
+      const svg2 = svgWrap('d2', W2, H2, `
+        <text x="20" y="24" font-size="12" font-weight="700" fill="${JMP_COLORS.line}">Рукав (трапеция, без оката)</text>
+        <polygon points="${cx2 - slvTopW / 2},${slvTop} ${cx2 + slvTopW / 2},${slvTop} ${cx2 + slvBotW / 2},${slvBot} ${cx2 - slvBotW / 2},${slvBot}" fill="${JMP_COLORS.soft}" stroke="${JMP_COLORS.line}" stroke-width="2.5"/>
+        <text x="${cx2}" y="${slvTop - 14}" text-anchor="middle" font-size="10" font-weight="700" fill="${JMP_COLORS.line}">Верх: ${m.upperArmSts} п. (${m.upperArmCm} см)</text>
+        <text x="${cx2}" y="${slvBot + 20}" text-anchor="middle" font-size="10" font-weight="700" fill="${JMP_COLORS.line}">Манжета: ${m.cuffSts} п. (${m.cuffCm} см)</text>
+        <line x1="${cx2}" y1="${slvTop}" x2="${cx2}" y2="${slvBot}" stroke="${JMP_COLORS.accent}" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <text x="${cx2 + 10}" y="${(slvTop + slvBot) / 2}" text-anchor="start" font-size="10" fill="${JMP_COLORS.accent}">${m.sleeveLenCm} см</text>
+        <text x="${cx2 + 10}" y="${(slvTop + slvBot) / 2 + 14}" text-anchor="start" font-size="10" fill="${JMP_COLORS.accent}">${m.sleeveRows} р.</text>
+        <text x="${cx2}" y="${slvBot + 44}" text-anchor="middle" font-size="10" fill="${JMP_COLORS.green}">Формирование: ${dec} пар, шаг ~${interval} р.</text>
+      `, 'Рукав спущенного плеча');
+    
+      return [
+        { title: '1. Спинка (снизу вверх)', text: `Наберите <b>${m.halfBodySts} п.</b> (${m.halfBodyCm} см), резинка 5 см. Вяжите прямо до <b>${m.totalLenCm - 3} см</b>. На последних 3 см — скос плеча (<b>${shoulderSts} п.</b> в 3–4 приёма укороченными рядами).`, svg: svg1 },
+        { title: '2. Перед и горловина', text: `Аналогично спинке. Вырез горловины начните на <b>${round(m.backNeckRaiseCm)} см</b> ниже плеч (разница на росток). Горловина: <b>${neckType === 'v' ? 'треугольная (V)' : 'круглая'}</b>.`, svg: svg1 },
+        { title: '3. Рукав', text: `Наберите <b>${m.cuffSts} п.</b> (${m.cuffCm} см), резинка 4–5 см. Прибавки до <b>${m.upperArmSts} п.</b> (${m.upperArmCm} см) с ритмом ~${interval} р. Верх рукава — прямой, без оката.`, svg: svg2 },
+        { title: '4. Сборка и ВТО', text: `Сшейте плечевые швы, вшейте рукава (центр верха рукава — с плечевым швом). Сшейте боковые швы. Горловина — резинка 2–3 см. ВТО.` }
+      ];
+    }
+    
+    function buildSetinSteps(m, g, rg, round, neckType) {
+      const bind = Math.max(2, Math.round(m.halfBodySts * 0.08));
+      const armRows = Math.round(m.yokeDepthCm * rg);
+      const capRows = Math.max(4, Math.round(Math.min(13, m.yokeDepthCm * 0.42) * rg));
+      const shoulderSts = Math.round(m.shoulder * g);
+    
+      // SVG 1: Пройма с кривой
+      const W1 = 460, H1 = 420, cx1 = 230;
+      const bodyTop = 80, bodyBot = 380, bodyW = 220;
+      const bodyX = cx1 - bodyW / 2;
+      const armDepth = Math.min(180, m.yokeDepthCm * 10);
+      const armholeX = bodyX + 60;
+      const svg1 = svgWrap('s1', W1, H1, `
+        <text x="20" y="24" font-size="12" font-weight="700" fill="${JMP_COLORS.line}">Спинка / перед с проймой</text>
+        <path d="M ${bodyX} ${bodyBot} L ${bodyX} ${bodyTop + armDepth}
+                 Q ${bodyX} ${bodyTop + armDepth * 0.4} ${armholeX} ${bodyTop + 20}
+                 L ${bodyX + bodyW - 60} ${bodyTop + 20}
+                 Q ${bodyX + bodyW} ${bodyTop + armDepth * 0.4} ${bodyX + bodyW} ${bodyTop + armDepth}
+                 L ${bodyX + bodyW} ${bodyBot} Z"
+              fill="#F7F2E9" stroke="${JMP_COLORS.line}" stroke-width="2.5"/>
+        <line x1="${armholeX}" y1="${bodyTop + 20}" x2="${bodyX + bodyW - 60}" y2="${bodyTop + 20}" stroke="${JMP_COLORS.accent}" stroke-width="2.5" stroke-dasharray="5 3"/>
+        <text x="${cx1}" y="${bodyTop + 12}" text-anchor="middle" font-size="10" font-weight="700" fill="${JMP_COLORS.accent}">Плечо: ${m.shoulder} см (${shoulderSts} п.)</text>
+        <line x1="${bodyX - 20}" y1="${bodyTop + 20}" x2="${bodyX - 20}" y2="${bodyTop + armDepth}" stroke="${JMP_COLORS.line}" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <text x="${bodyX - 28}" y="${bodyTop + armDepth / 2 + 20}" text-anchor="end" font-size="10" fill="${JMP_COLORS.line}">Пройма ${round(m.yokeDepthCm)} см</text>
+        <text x="${bodyX - 28}" y="${bodyTop + armDepth / 2 + 34}" text-anchor="end" font-size="9" fill="${JMP_COLORS.accent}">${armRows} р.</text>
+        <text x="${cx1}" y="${bodyBot / 2 + 20}" text-anchor="middle" font-size="13" font-weight="700" fill="${JMP_COLORS.line}">${m.halfBodySts} п.</text>
+        <text x="${cx1}" y="${bodyBot / 2 + 40}" text-anchor="middle" font-size="10" fill="#2E473B">ширина ${m.halfBodyCm} см</text>
+        <text x="${cx1}" y="${bodyTop + 40}" text-anchor="middle" font-size="11" font-weight="700" fill="${JMP_COLORS.line}">Горловина: ${neckType === 'v' ? 'V' : 'круглая'}</text>
+        <text x="${cx1}" y="${bodyTop + 60}" text-anchor="middle" font-size="10" fill="${JMP_COLORS.accent}">Закрыть по ${bind} п. с каждой стороны</text>
+      `, 'Пройма вшивного рукава');
+    
+      // SVG 2: Окат с убавками
+      const W2 = 420, H2 = 380, cx2 = 210;
+      const slvTop = 60, slvBot = 320, slvTopW = 140, slvBotW = 100;
+      const svg2 = svgWrap('s2', W2, H2, `
+        <text x="20" y="24" font-size="12" font-weight="700" fill="${JMP_COLORS.line}">Окат рукава</text>
+        <path d="M ${cx2 - slvTopW / 2} ${slvTop + 80} Q ${cx2} ${slvTop - 30} ${cx2 + slvTopW / 2} ${slvTop + 80} L ${cx2 + slvBotW / 2} ${slvBot} L ${cx2 - slvBotW / 2} ${slvBot} Z"
+              fill="${JMP_COLORS.soft}" stroke="${JMP_COLORS.line}" stroke-width="2.5"/>
+        <text x="${cx2}" y="${slvTop + 50}" text-anchor="middle" font-size="11" font-weight="700" fill="${JMP_COLORS.line}">ОКАТ</text>
+        <text x="${cx2}" y="${slvTop + 68}" text-anchor="middle" font-size="10" fill="${JMP_COLORS.accent}">высота ${round(capRows / rg)} см</text>
+        <text x="${cx2}" y="${slvTop + 84}" text-anchor="middle" font-size="10" fill="${JMP_COLORS.accent}">${capRows} р.</text>
+        <text x="${cx2}" y="${slvTop - 10}" text-anchor="middle" font-size="10" font-weight="700" fill="${JMP_COLORS.line}">Верх: ${m.upperArmSts} п. (${m.upperArmCm} см)</text>
+        <text x="${cx2}" y="${slvBot + 20}" text-anchor="middle" font-size="10" font-weight="700" fill="${JMP_COLORS.line}">Манжета: ${m.cuffSts} п. (${m.cuffCm} см)</text>
+        <line x1="${cx2}" y1="${slvTop + 80}" x2="${cx2}" y2="${slvBot}" stroke="${JMP_COLORS.accent}" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <text x="${cx2 + 10}" y="${(slvTop + slvBot) / 2 + 40}" text-anchor="start" font-size="10" fill="${JMP_COLORS.accent}">${m.sleeveLenCm} см</text>
+        <text x="${cx2 + 10}" y="${(slvTop + slvBot) / 2 + 54}" text-anchor="start" font-size="10" fill="${JMP_COLORS.accent}">${m.sleeveRows} р.</text>
+        <text x="${cx2}" y="${slvBot + 44}" text-anchor="middle" font-size="10" fill="${JMP_COLORS.green}">Убавки оката: парные в каждом 2-м ряду</text>
+      `, 'Окат вшивного рукава');
+    
+      return [
+        { title: '1. Спинка (снизу вверх)', text: `Наберите <b>${m.halfBodySts} п.</b> (${m.halfBodyCm} см). На высоте <b>${m.totalLenCm - m.yokeDepthCm} см</b> закройте с обеих сторон по <b>${bind} п.</b>, затем 3–2–1 п. На высоте ${m.totalLenCm - 2.5} см — росток и скос плеча (<b>${shoulderSts} п.</b>).`, svg: svg1 },
+        { title: '2. Перед и горловина', text: `Аналогично спинке. Вырез горловины начните на <b>${round(m.backNeckRaiseCm)} см</b> ниже плеч. Горловина: <b>${neckType === 'v' ? 'треугольная (V)' : 'круглая'}</b>.`, svg: svg1 },
+        { title: '3. Рукав с окатом', text: `Наберите <b>${m.cuffSts} п.</b> (${m.cuffCm} см), свяжите манжету, прибавьте до <b>${m.upperArmSts} п.</b> (${m.upperArmCm} см). На высоте <b>${Math.max(10, m.sleeveLenCm - 13)} см</b> сформируйте окат (высота <b>${round(capRows / rg)} см</b>, ${capRows} р.) парными убавками.`, svg: svg2 },
+        { title: '4. Сборка и ВТО', text: `Сшейте плечевые швы. Вшейте рукава: распределите посадку равномерно, сверьте длину оката и проймы. Сшейте боковые швы. Горловина — резинка 2–3 см. ВТО.` }
+      ];
     }
 
     function saveJumperToProjects() {
