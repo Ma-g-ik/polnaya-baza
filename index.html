@@ -88,7 +88,16 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col lg:flex-row font-sans selection:bg-terracotta-500 selection:text-white">
+<body class="min-h-screen flex flex-col lg:flex-row font-sans selection:bg-terracotta-500 selection:text-white"> 
+  <div id="flat-sketch-modal" class="hidden fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm p-2 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="flat-sketch-title" onclick="if(event.target===this) closeFlatSketchModal()">
+    <div class="w-full h-full max-w-6xl mx-auto bg-cream-50 rounded-2xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-start justify-between gap-3 p-4 sm:px-6 border-b border-cream-300">
+        <div class="min-w-0"><span class="text-xs font-bold uppercase tracking-wider text-terracotta-600">Технический чертёж</span><h3 id="flat-sketch-title" class="font-serif text-lg sm:text-2xl font-bold text-forest-900">Втачной рукав</h3><p class="text-xs text-forest-700">Пройма, окат, плечевой скос, горловина</p></div>
+        <button type="button" onclick="closeFlatSketchModal()" class="shrink-0 rounded-xl px-4 py-2 bg-forest-800 text-white text-sm font-semibold hover:bg-forest-900" aria-label="Закрыть чертёж">✕ Закрыть</button>
+      </div>
+      <div id="flat-sketch-modal-content" class="flex-1 overflow-auto p-3 sm:p-6"></div>
+    </div>
+  </div>
 
   <!-- Контейнер всплывающих уведомлений (Toast) -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
@@ -594,10 +603,14 @@
 
             <!-- Правая колонка: Схема-чертеж основных измерений + Расход пряжи -->
             <div class="lg:col-span-6 flex flex-col justify-between gap-4">
-              <div id="jmp-setin-flat-panel" class="hidden bg-cream-100 rounded-3xl p-4 border border-cream-300 flex flex-col items-center justify-center" onclick="openConstructionModal()">
-<div class="w-full flex items-center justify-between mb-2 px-1 gap-2"><span class="text-xs font-bold text-forest-900">Технический рисунок: втачной рукав</span><span id="jmp-setin-model-badge" class="px-2.5 py-0.5 rounded-full bg-forest-800 text-cream-50 text-[11px] font-semibold">Втачной рукав</span></div>
-<svg id="jumper-flat-svg" viewBox="0 0 900 560" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Технический рисунок джемпера с втачным рукавом" style="max-width:100%;height:auto;font-family:Inter,sans-serif"></svg>
-<p class="text-[11px] text-forest-700 mt-2 text-center">Размеры рассчитываются по текущим меркам; схема не является лекалом в масштабе.</p></div>
+              <div id="jmp-setin-flat-panel" class="hidden bg-cream-100 rounded-3xl p-4 border border-cream-300 flex flex-col items-center">
+          <div class="w-full flex items-center justify-between mb-2 px-1">
+            <span class="text-xs font-bold text-forest-900">Технический чертёж: втачной рукав</span>
+            <span class="text-[11px] text-forest-700">нажмите, чтобы увеличить</span>
+          </div>
+          <div id="jumper-flat-container" class="w-full cursor-pointer" role="button" tabindex="0" onclick="openFlatSketchModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openFlatSketchModal();}"></div>
+          <p class="text-[11px] text-forest-700 mt-2 text-center">Размеры рассчитываются по текущим меркам; схема условная, не в масштабе.</p>
+        </div>
               <div id="jmp-standard-blueprint-panel" class="bg-cream-100 rounded-3xl p-4 border border-cream-300 flex flex-col items-center justify-center">
                 <div class="w-full flex items-center justify-between mb-2 px-1">
                   <span class="text-xs font-bold text-forest-900">Внешний вид и основные размеры</span>
@@ -3804,6 +3817,18 @@ const imgHtml = safePhoto
         totalBodyRows, sleeveRows, gSts10, gRows10, stsPerCm, rowsPerCm
       };
       renderJumperTechnicalFlat(lastGeneratedJumper);
+      if (sleeveType === 'setin') {
+        const calc = calculateSetInSleeve({
+          bustCm: bust, easeCm: easeCm, bodyLenCm: totalLenCm,
+          shoulderCm: shoulder, neckWidthCm: neckCm,
+          neckDepthCm: neckType === 'v' ? neckCm * 0.9 : neckCm * 0.45,
+          armLenCm: sleeveLenCm, armCm: upperArmCm, cuffCm: cuffCm, ribCm: 5,
+          halfBodyCm, halfBodySts, upperArmSts, cuffSts, neckCm,
+          yokeDepthCm, gSts10, gRows10, totalLenCm, sleeveLenCm
+        }, { sts10: gSts10, rows10: gRows10 });
+        window._lastSetInCalc = calc;
+        renderSetInFlatSketch(calc);
+      }
 
       if (notify) {
         showToast('Модель джемпера, чертеж и инструкция сгенерированы!', 'success');
@@ -4908,18 +4933,11 @@ const imgHtml = safePhoto
       const cards = [
         ['1. Спинка: набор и резинка', 'Наберите <b>' + c.bodySts + ' п.</b> (ширина половины детали ' + fmt(c.halfBustCm) + ' см). Резинка: ' + c.ribRows + ' р.'],
         ['2. Спинка: прямо до проймы', 'Вяжите прямо ' + c.bodyToArmholeRows + ' р. до начала проймы. Расчётная глубина проймы — ' + fmt(c.armholeDepthCm) + ' см.'],
-        ['3. Спинка: пройма', 'Закройте петли с обеих сторон по ступеням:', armTable],
         ['4. Спинка: скос плеча', 'Формируйте скос укороченными рядами: ' + c.shoulderGroups + ' групп. Ориентиры разворотов: ' + c.shoulderTurnRows.join(', ') + ' р.'],
-        ['5. Спинка: горловина', 'Закройте центральные <b>' + c.neckCenterSts + ' п.</b>, затем боковые убавки: ' + neck + '.'],
         ['6. Перед: набор и резинка', 'Наберите <b>' + c.bodySts + ' п.</b> и свяжите резинку ' + c.ribRows + ' р.'],
         ['7. Перед: прямо до проймы', 'Вяжите прямо ' + c.bodyToArmholeRows + ' р. до начала проймы.'],
-        ['8. Перед: пройма', 'Повторите ступени проймы симметрично спинке.', armTable],
-        ['9. Перед: горловина', 'Начните вырез за ' + c.neckDepthRows + ' р. до плеча. Закройте центр ' + c.neckCenterSts + ' п., затем боковые убавки: ' + neck + '.'],
         ['10. Перед: скос плеча', 'Выполните скос плеча на ' + c.shoulderSlopeRows + ' р., симметрично спинке.'],
         ['11. Рукав: набор и манжета', 'Наберите <b>' + c.cuffSts + ' п.</b>, манжета ' + c.sleeveCuffRows + ' р. (' + fmt(c.cuffCm) + ' см).'],
-        ['12. Рукав: прибавки', 'Прибавляйте по 1 п. с каждой стороны ориентировочно каждые <b>' + c.sleeveIncEveryRows + ' р.</b>, всего ' + c.sleeveIncs + ' раз, до ' + c.upperArmSts + ' п. (' + fmt(c.upperArmCm) + ' см).'],
-        ['13. Рукав: окат', 'Распределение убавок по зонам. Номер ряда отсчитывается от начала оката:', capTable],
-        ['14. Рукав: контроль баланса', 'Верх рукава: ' + c.upperArmSts + ' п.; остаток по балансу: <b>' + c.capBalance + ' п.</b> ' + (c.capBalanceOk ? 'Баланс сходится.' : 'Требуется корректировка.')],
         ['15. Сборка и ВТО', 'Сшейте плечевые и боковые швы. Вшейте рукав, совместив центр оката с плечевым швом. Предварительная посадка: ' + fmt(c.fitPercent) + '%. Выполните ВТО.']
       ];
       const html = cards.map(x => '<section class="rounded-xl bg-cream-50 border border-cream-300 p-3 space-y-2"><h4 class="font-semibold text-forest-900">' + x[0] + '</h4><p class="text-xs text-forest-700 leading-relaxed">' + x[1] + '</p>' + (x[2] ? '<div class="overflow-x-auto">' + x[2] + '</div>' : '') + '</section>').join('');
@@ -4927,9 +4945,7 @@ const imgHtml = safePhoto
     }
     function buildSetinSteps(m,g,rg,round,neckType) {
       const c=calculateSetInSleeve({...m,halfBodySts:m.halfBodySts,upperArmSts:m.upperArmSts,cuffSts:m.cuffSts,neckCm:m.neckCm,neckWidthCm:m.neckCm,neckDepthCm:neckType==='v'?m.neckCm*0.9:m.neckCm*0.45,armLenCm:m.sleeveLenCm,ribCm:5},{sts10:g*10,rows10:rg*10});
-      const titles=['Общая конструкция деталей','Пройма и плечевой скос','Горловина','Рукав: прибавки','Окат: четыре зоны'];
-      const texts=['Сверьте параметры детали и высоту изделия.','Закройте ступени проймы и сформируйте плечевой скос.','Закройте центральные петли и оформите закругление горловины.','Выполните парные прибавки от манжеты до верхней части рукава.','Выполните убавки оката по зонам и закройте вершину.'];
-      return titles.map((title,i)=>({title,text:'<p>'+texts[i]+'</p>'+(i===0?renderSetInInstructionsHTML(c):''),svg:renderSetInPatternsSVG(c,i)}));
+      return [{title:'Общая конструкция деталей',text:'<p>Сверьте параметры деталей. Ниже — набор, резинка, формирование плеча, сборка и ВТО.</p>'+renderSetInInstructionsHTML(c),svg:renderSetInPatternsSVG(c,0)}];
     }
 
     function saveJumperToProjects() {
@@ -4953,6 +4969,34 @@ const imgHtml = safePhoto
       updateWorkshopUI();
       showToast('Модель джемпера сохранена в картотеку и подключена к таймеру!', 'success');
     }
+
+
+    // Технический SVG-эскиз втачного рукава и полноэкранный просмотр.
+    function renderSetInFlatSketch(calc) {
+      const host=document.getElementById('jumper-flat-container');
+      if(host) host.innerHTML=buildFlatSketchSVG(calc||{},false);
+    }
+    function buildFlatSketchSVG(c,forModal) {
+      const W=forModal?1200:960,H=forModal?760:600,cxL=250,cxR=690,top=82,bodyW=220,bodyH=390,bot=top+bodyH,left=cxL-bodyW/2,right=cxL+bodyW/2,depth=135,shW=bodyW*.32,neckW=bodyW*.28;
+      const body='M '+left+' '+bot+' L '+left+' '+(top+depth)+' Q '+left+' '+(top+depth*.4)+' '+(left+58)+' '+(top+30)+' L '+(left+shW)+' '+top+' Q '+cxL+' '+(top+50)+' '+(right-shW)+' '+top+' L '+(right-58)+' '+(top+30)+' Q '+right+' '+(top+depth*.4)+' '+right+' '+(top+depth)+' L '+right+' '+bot+' Z';
+      const sx=cxR,st=top+30,sb=bot,cap=top-20,sw=126,cuff=68;
+      const sleeve='M '+(sx-sw/2)+' '+st+' Q '+sx+' '+(cap-35)+' '+(sx+sw/2)+' '+st+' L '+(sx+cuff/2)+' '+sb+' L '+(sx-cuff/2)+' '+sb+' Z';
+      const n=v=>Number(v||0).toFixed(1).replace('.',',');
+      const marker=(id,color)=>'<marker id="'+id+'" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="'+color+'"/></marker>';
+      const label=(x,y,t,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="12" font-weight="700" fill="#853B20">'+t+'</text>';
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="100%" style="display:block;height:auto;min-width:680px;font-family:Inter,sans-serif" role="img" aria-label="Технический чертёж деталей втачного рукава"><defs><pattern id="flat-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#EFE5D5"/></pattern><pattern id="flat-knit" width="10" height="8" patternUnits="userSpaceOnUse"><path d="M1 7L5 2L9 7" fill="none" stroke="#22362D" opacity=".25"/></pattern><pattern id="flat-rib" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M1 0V5" stroke="#22362D" opacity=".5"/></pattern>'+marker('flat-a','#C4623E')+marker('flat-b','#17251E')+'</defs><rect width="'+W+'" height="'+H+'" fill="#FDFBF7"/><rect width="'+W+'" height="'+H+'" fill="url(#flat-grid)"/><text x="'+cxL+'" y="42" text-anchor="middle" font-size="17" font-weight="700" fill="#22362D">ДЕТАЛЬ ТЕЛА С ПРОЙМОЙ</text><path d="'+body+'" fill="#F7F2E9" stroke="#22362D" stroke-width="3"/><path d="'+body+'" fill="url(#flat-knit)"/><path d="M '+(cxL-neckW/2)+' '+top+' Q '+cxL+' '+(top+50)+' '+(cxL+neckW/2)+' '+top+'" fill="none" stroke="#22362D" stroke-width="3"/><rect x="'+left+'" y="'+(bot-14)+'" width="'+bodyW+'" height="14" fill="url(#flat-rib)" stroke="#22362D"/>'+label(cxL,bot+42,n(c.halfBustCm||51)+' см · '+(c.bodySts||204)+' п.')+'<line x1="'+(left-25)+'" y1="'+top+'" x2="'+(left-25)+'" y2="'+bot+'" stroke="#17251E" stroke-dasharray="4 3" marker-start="url(#flat-b)" marker-end="url(#flat-b)"/><text x="'+(left-38)+'" y="'+(top+bodyH/2)+'" transform="rotate(-90 '+(left-38)+' '+(top+bodyH/2)+')" text-anchor="middle" font-size="12" fill="#17251E">'+(c.bodyRows||197)+' р.</text>'+label(cxL,top+depth+20,'Пройма '+n(c.armholeDepthCm||20)+' см · '+(c.armholeDepthRows||56)+' р.')+'<text x="'+cxR+'" y="42" text-anchor="middle" font-size="17" font-weight="700" fill="#22362D">ВТАЧНОЙ РУКАВ С ОКАТОМ</text><path d="'+sleeve+'" fill="#EFE5D5" stroke="#22362D" stroke-width="3"/><path d="'+sleeve+'" fill="url(#flat-knit)"/><rect x="'+(sx-cuff/2)+'" y="'+(sb-13)+'" width="'+cuff+'" height="13" fill="url(#flat-rib)" stroke="#22362D"/>'+label(sx,cap-8,'Вершина '+(c.capTopSts||16)+' п.')+label(sx,st+28,'Верх '+(c.upperArmSts||77)+' п.')+label(sx,sb+35,'Манжета '+(c.cuffSts||43)+' п.')+'<path d="M '+(sx-sw/2)+' '+(st+75)+'H '+(sx+sw/2)+' M '+(sx-sw/2)+' '+(st+135)+'H '+(sx+sw/2)+' M '+(sx-sw/2)+' '+(st+195)+'H '+(sx+sw/2)+'" stroke="#C4623E" stroke-dasharray="5 4"/>'+label(sx+sw/2+22,st+79,'З1: '+(c.capZone1Sts||4)+' п.','start')+label(sx+sw/2+22,st+139,'З2: '+(c.capZone2Sts||0)+' п.','start')+label(sx+sw/2+22,st+199,'З3: '+(c.capZone3Sts||0)+' п.','start')+label(sx+sw/2+22,st+245,'З4: '+(c.capZone4Sts||0)+' п.','start')+label(sx,sb+65,'Окат '+n(c.capHeightCm||18)+' см · '+(c.capHeightRows||50)+' р.')+'<text x="24" y="'+(H-38)+'" font-size="12" fill="#22362D">Плечо '+(c.shoulderSts||24)+' п. · горловина '+(c.neckWidthSts||0)+' п. · скос плеча '+(c.shoulderSlopeRows||0)+' р.</text><text x="'+(W-24)+'" y="'+(H-38)+'" text-anchor="end" font-size="11" fill="#8A6A50">Схема условная, не в масштабе</text></svg>';
+    }
+    function openFlatSketchModal() {
+      const modal=document.getElementById('flat-sketch-modal'),host=document.getElementById('flat-sketch-modal-content');
+      if(!modal||!host)return;
+      host.innerHTML=buildFlatSketchSVG(window._lastSetInCalc||{},true);
+      modal.classList.remove('hidden');document.body.style.overflow='hidden';modal.querySelector('button')?.focus();
+    }
+    function closeFlatSketchModal() {
+      const modal=document.getElementById('flat-sketch-modal');if(!modal)return;
+      modal.classList.add('hidden');document.body.style.overflow='';
+    }
+    document.addEventListener('keydown',e=>{const modal=document.getElementById('flat-sketch-modal');if(modal&&!modal.classList.contains('hidden')&&e.key==='Escape')closeFlatSketchModal();});
 
     // =========================================================================
     // ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ ДОКУМЕНТА
