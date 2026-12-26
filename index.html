@@ -4421,6 +4421,12 @@ const imgHtml = safePhoto
       else if (m.sleeveType === 'epaulette') steps = buildEpauletteSteps(m, g, rg, round, neckType);
       else if (m.sleeveType === 'dropped') steps = buildDroppedSteps(m, g, rg, round, neckType);
       else steps = buildSetinSteps(m, g, rg, round, neckType);
+
+      // Для каждого этапа гарантируем отдельную SVG-схему по текущим меркам.
+      steps = steps.map((step, index) => ({
+        ...step,
+        svg: step.svg || buildJumperFinalStageSvg(m, g, rg, round, index)
+      }));
     
       // --- Чекбоксы сохраняются ---
       const saved = (() => { try { return JSON.parse(localStorage.getItem('jmp_steps_done') || '{}'); } catch { return {}; } })();
@@ -4509,6 +4515,53 @@ const imgHtml = safePhoto
       </svg>`;
     }
     
+    function buildJumperFinalStageSvg(m, g, rg, round) {
+      const type = m.sleeveType || 'raglan';
+      const W = 480, H = 270;
+      const sleeveRows = Math.max(1, Math.round(m.sleeveLenCm * rg));
+      const decreasePairs = Math.max(0, Math.round((m.upperArmSts - m.cuffSts) / 2));
+      let body = '';
+      if (type === 'raglan' || type === 'epaulette') {
+        const upper = Math.max(30, Math.min(120, Math.round((m.upperArmCm || 40) * 2.1)));
+        const cuff = Math.max(22, Math.min(upper - 8, Math.round((m.cuffCm || 20) * 2.1)));
+        const topHalf = Math.min(78, upper * 0.62), bottomHalf = Math.min(48, cuff * 0.62);
+        const topY = 58, cuffY = 205, leftTop = 240-topHalf, rightTop = 240+topHalf;
+        const leftBottom = 240-bottomHalf, rightBottom = 240+bottomHalf;
+        const marks = Array.from({length:Math.min(8,Math.max(2,Math.round(decreasePairs/2)))},(_,i)=>{
+          const y=85+i*14;
+          return `<path d="M ${leftTop+12+i*2} ${y} l 9 5 m -9 -5 l 9 -5 M ${rightTop-12-i*2} ${y} l -9 5 m 9 -5 l -9 -5" fill="none" stroke="#27734F" stroke-width="2"/>`;
+        }).join('');
+        body = `
+          <text x="20" y="25" font-size="13" font-weight="700" fill="#22362D">Формирование рукава · ${type==='raglan'?'реглан':'реглан-погон'}</text>
+          <path d="M ${leftTop} ${topY} L ${rightTop} ${topY} L ${rightBottom} ${cuffY} L ${leftBottom} ${cuffY} Z" fill="#EFE5D5" stroke="#22362D" stroke-width="2.5"/>
+          ${marks}
+          <rect x="${leftBottom}" y="${cuffY}" width="${rightBottom-leftBottom}" height="22" rx="3" fill="#C4623E" opacity=".25" stroke="#C4623E" stroke-width="2"/>
+          <text x="240" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#22362D">верх: ${m.upperArmSts} п.</text>
+          <text x="240" y="254" text-anchor="middle" font-size="11" font-weight="700" fill="#853B20">манжета: ${m.cuffSts} п. · ${round(m.cuffCm)} см</text>
+          <text x="22" y="105" font-size="10" fill="#27734F">Убавки: ${decreasePairs} пар</text>
+          <text x="365" y="118" font-size="10" fill="#22362D">${sleeveRows} р.</text>
+          <text x="365" y="133" font-size="10" fill="#22362D">${round(m.sleeveLenCm)} см</text>
+        `;
+      } else {
+        const isDropped = type === 'dropped';
+        body = `
+          <text x="20" y="25" font-size="13" font-weight="700" fill="#22362D">Сборка деталей · ${isDropped?'спущенное плечо':'вшивной рукав'}</text>
+          <path d="M 155 62 L 195 42 L 285 42 L 325 62 L 350 112 L 318 132 L 305 105 L 305 218 L 175 218 L 175 105 L 162 132 L 130 112 Z" fill="#EFE5D5" stroke="#22362D" stroke-width="2.5"/>
+          <path d="M 195 42 Q 240 72 285 42" fill="none" stroke="#C4623E" stroke-width="3"/>
+          <path d="${isDropped?'M 175 105 L 305 105':'M 175 105 Q 240 142 305 105'}" fill="none" stroke="#27734F" stroke-width="3" stroke-dasharray="5 4"/>
+          <path d="M 162 132 L 130 112 M 318 132 L 350 112" stroke="#C4623E" stroke-width="2.5" stroke-dasharray="4 3"/>
+          <text x="240" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="#22362D">ПЕРЕД + СПИНКА</text>
+          <text x="24" y="180" font-size="10" fill="#27734F">${isDropped?'Плечевые и боковые швы':'Втачивание оката по пройме'}</text>
+          <text x="24" y="196" font-size="10" fill="#22362D">Горловина: ${m.neckSts} п.</text>
+          <text x="355" y="180" font-size="10" fill="#22362D">Рукав:</text>
+          <text x="355" y="195" font-size="10" fill="#22362D">${m.upperArmSts} п.</text>
+          <text x="355" y="210" font-size="10" fill="#22362D">${round(m.sleeveLenCm)} см</text>
+          <text x="240" y="250" text-anchor="middle" font-size="10" fill="#853B20">Сверьте длину швов и посадку по меркам изделия</text>
+        `;
+      }
+      return svgWrap(`final-${type}`,W,H,body,'Динамическая схема завершающего этапа джемпера');
+    }
+
     function buildRaglanSteps(m, g, rg, round, neckType) {
       const line = 2;
       const free = Math.max(16, m.neckSts - 8);
