@@ -4798,63 +4798,37 @@ const imgHtml = safePhoto
       ];
     }
     
-    function buildSetinSteps(m, g, rg, round, neckType) {
-      const bind = Math.max(2, Math.round(m.halfBodySts * 0.08));
-      const armRows = Math.round(m.yokeDepthCm * rg);
-      const capRows = Math.max(4, Math.round(Math.min(13, m.yokeDepthCm * 0.42) * rg));
-      const shoulderSts = Math.round(m.shoulder * g);
-    
-      // SVG 1: Пройма с кривой
-      const W1 = 460, H1 = 420, cx1 = 230;
-      const bodyTop = 80, bodyBot = 380, bodyW = 220;
-      const bodyX = cx1 - bodyW / 2;
-      const armDepth = Math.min(180, m.yokeDepthCm * 10);
-      const armholeX = bodyX + 60;
-      const svg1 = svgWrap('s1', W1, H1, `
-        <text x="20" y="24" font-size="12" font-weight="700" fill="${JMP_COLORS.line}">Спинка / перед с проймой</text>
-        <path d="M ${bodyX} ${bodyBot} L ${bodyX} ${bodyTop + armDepth}
-                 Q ${bodyX} ${bodyTop + armDepth * 0.4} ${armholeX} ${bodyTop + 20}
-                 L ${bodyX + bodyW - 60} ${bodyTop + 20}
-                 Q ${bodyX + bodyW} ${bodyTop + armDepth * 0.4} ${bodyX + bodyW} ${bodyTop + armDepth}
-                 L ${bodyX + bodyW} ${bodyBot} Z"
-              fill="#F7F2E9" stroke="${JMP_COLORS.line}" stroke-width="2.5"/>
-        <line x1="${armholeX}" y1="${bodyTop + 20}" x2="${bodyX + bodyW - 60}" y2="${bodyTop + 20}" stroke="${JMP_COLORS.accent}" stroke-width="2.5" stroke-dasharray="5 3"/>
-        <text x="${cx1}" y="${bodyTop + 12}" text-anchor="middle" font-size="10" font-weight="700" fill="${JMP_COLORS.accent}">Плечо: ${m.shoulder} см (${shoulderSts} п.)</text>
-        <line x1="${bodyX - 20}" y1="${bodyTop + 20}" x2="${bodyX - 20}" y2="${bodyTop + armDepth}" stroke="${JMP_COLORS.line}" stroke-width="1.2" stroke-dasharray="3 3"/>
-        <text x="${bodyX - 28}" y="${bodyTop + armDepth / 2 + 20}" text-anchor="end" font-size="10" fill="${JMP_COLORS.line}">Пройма ${round(m.yokeDepthCm)} см</text>
-        <text x="${bodyX - 28}" y="${bodyTop + armDepth / 2 + 34}" text-anchor="end" font-size="9" fill="${JMP_COLORS.accent}">${armRows} р.</text>
-        <text x="${cx1}" y="${bodyBot / 2 + 20}" text-anchor="middle" font-size="13" font-weight="700" fill="${JMP_COLORS.line}">${m.halfBodySts} п.</text>
-        <text x="${cx1}" y="${bodyBot / 2 + 40}" text-anchor="middle" font-size="10" fill="#2E473B">ширина ${m.halfBodyCm} см</text>
-        <text x="${cx1}" y="${bodyTop + 40}" text-anchor="middle" font-size="11" font-weight="700" fill="${JMP_COLORS.line}">Горловина: ${neckType === 'v' ? 'V' : 'круглая'}</text>
-        <text x="${cx1}" y="${bodyTop + 60}" text-anchor="middle" font-size="10" fill="${JMP_COLORS.accent}">Закрыть по ${bind} п. с каждой стороны</text>
-      `, 'Пройма вшивного рукава');
-    
-      // SVG 2: Окат с убавками
-      const W2 = 420, H2 = 380, cx2 = 210;
-      const slvTop = 60, slvBot = 320, slvTopW = 140, slvBotW = 100;
-      const svg2 = svgWrap('s2', W2, H2, `
-        <text x="20" y="24" font-size="12" font-weight="700" fill="${JMP_COLORS.line}">Окат рукава</text>
-        <path d="M ${cx2 - slvTopW / 2} ${slvTop + 80} Q ${cx2} ${slvTop - 30} ${cx2 + slvTopW / 2} ${slvTop + 80} L ${cx2 + slvBotW / 2} ${slvBot} L ${cx2 - slvBotW / 2} ${slvBot} Z"
-              fill="${JMP_COLORS.soft}" stroke="${JMP_COLORS.line}" stroke-width="2.5"/>
-        <text x="${cx2}" y="${slvTop + 50}" text-anchor="middle" font-size="11" font-weight="700" fill="${JMP_COLORS.line}">ОКАТ</text>
-        <text x="${cx2}" y="${slvTop + 68}" text-anchor="middle" font-size="10" fill="${JMP_COLORS.accent}">высота ${round(capRows / rg)} см</text>
-        <text x="${cx2}" y="${slvTop + 84}" text-anchor="middle" font-size="10" fill="${JMP_COLORS.accent}">${capRows} р.</text>
-        <text x="${cx2}" y="${slvTop - 10}" text-anchor="middle" font-size="10" font-weight="700" fill="${JMP_COLORS.line}">Верх: ${m.upperArmSts} п. (${m.upperArmCm} см)</text>
-        <text x="${cx2}" y="${slvBot + 20}" text-anchor="middle" font-size="10" font-weight="700" fill="${JMP_COLORS.line}">Манжета: ${m.cuffSts} п. (${m.cuffCm} см)</text>
-        <line x1="${cx2}" y1="${slvTop + 80}" x2="${cx2}" y2="${slvBot}" stroke="${JMP_COLORS.accent}" stroke-width="1.2" stroke-dasharray="3 3"/>
-        <text x="${cx2 + 10}" y="${(slvTop + slvBot) / 2 + 40}" text-anchor="start" font-size="10" fill="${JMP_COLORS.accent}">${m.sleeveLenCm} см</text>
-        <text x="${cx2 + 10}" y="${(slvTop + slvBot) / 2 + 54}" text-anchor="start" font-size="10" fill="${JMP_COLORS.accent}">${m.sleeveRows} р.</text>
-        <text x="${cx2}" y="${slvBot + 44}" text-anchor="middle" font-size="10" fill="${JMP_COLORS.green}">Убавки оката: парные в каждом 2-м ряду</text>
-      `, 'Окат вшивного рукава');
-    
-      return [
-        { title: '1. Спинка (снизу вверх)', text: `Наберите <b>${m.halfBodySts} п.</b> (${m.halfBodyCm} см). На высоте <b>${m.totalLenCm - m.yokeDepthCm} см</b> закройте с обеих сторон по <b>${bind} п.</b>, затем 3–2–1 п. На высоте ${m.totalLenCm - 2.5} см — росток и скос плеча (<b>${shoulderSts} п.</b>).`, svg: svg1 },
-        { title: '2. Перед и горловина', text: `Аналогично спинке. Вырез горловины начните на <b>${round(m.backNeckRaiseCm)} см</b> ниже плеч. Горловина: <b>${neckType === 'v' ? 'треугольная (V)' : 'круглая'}</b>.`, svg: svg1 },
-        { title: '3. Рукав с окатом', text: `Наберите <b>${m.cuffSts} п.</b> (${m.cuffCm} см), свяжите манжету, прибавьте до <b>${m.upperArmSts} п.</b> (${m.upperArmCm} см). На высоте <b>${Math.max(10, m.sleeveLenCm - 13)} см</b> сформируйте окат (высота <b>${round(capRows / rg)} см</b>, ${capRows} р.) парными убавками.`, svg: svg2 },
-        { title: '4. Сборка и ВТО', text: `Сшейте плечевые швы. Вшейте рукава: распределите посадку равномерно, сверьте длину оката и проймы. Сшейте боковые швы. Горловина — резинка 2–3 см. ВТО.` }
-      ];
+    function calculateSetInSleeve(measurements, gauge) {
+      const m=measurements||{}, g=Math.max(.1,Number(gauge?.stitchesPer10cm||gauge?.sts10||m.gSts10||20))/10, rg=Math.max(.1,Number(gauge?.rowsPer10cm||gauge?.rows10||m.gRows10||28))/10;
+      const n=(v,d)=>Number.isFinite(Number(v))?Number(v):d, even=v=>Math.max(2,Math.round(v/2)*2);
+      const halfBodySts=Math.max(24,Math.round(n(m.halfBodySts,n(m.halfBodyCm,46)*g))), halfBodyCm=n(m.halfBodyCm,halfBodySts/g);
+      const armDepthCm=Math.max(8,n(m.armholeDepth,n(m.yokeDepthCm,19))), armholeDepthRows=Math.round(armDepthCm*rg), first=Math.max(2,Math.min(5,Math.round(halfBodySts*.018)));
+      const armholeSteps=[first,Math.max(2,Math.round(first*.75)),Math.max(1,Math.round(first*.5)),1,1], armholeSchedule=armholeSteps.map((stitches,i)=>({row:i*2,action:'bind',stitches,zone:'Пройма'}));
+      const armholeBalance=halfBodySts-armholeSteps.reduce((a,x)=>a+x*2,0), shoulderSts=Math.max(6,Math.round(n(m.shoulder,14)*g)), neckWidthCm=n(m.neckCm,18), neckTotal=Math.min(even(neckWidthCm*g),Math.max(8,halfBodySts-2*shoulderSts)), neckCenter=even(neckTotal*.38);
+      const shoulderSlopeCm=Math.max(2.5,Math.min(4,n(m.shoulderSlope,3))), shoulderSlopeRows=Math.round(shoulderSlopeCm*rg), bodyLengthToArmhole=n(m.bodyLengthToArmhole,n(m.totalLenCm,62)-armDepthCm), armholeLengthCm=n(m.armholeLength,armDepthCm*1.72);
+      const capEasePercent=Math.max(0,Math.min(5,n(m.capEasePercent,2))), capHeightCm=Math.max(6,armDepthCm-2), capRows=Math.max(8,Math.round(capHeightCm*rg)), sleeveTopSts=Math.max(20,Math.round(n(m.upperArmSts,n(m.upperArmCm,32)*g))), cuffSts=Math.max(12,Math.round(n(m.cuffSts,n(m.cuffCm,18)*g)));
+      let crown=even(sleeveTopSts*.18), base=Math.min(first,Math.floor((sleeveTopSts-crown)/2)), perSide=Math.max(0,Math.floor((sleeveTopSts-crown)/2)-base); crown=sleeveTopSts-2*(base+perSide);
+      const zones=[{zone:2,share:.30,interval:2,pattern:[2,1]},{zone:3,share:.45,interval:4,pattern:[1,1,1,2]},{zone:4,share:.25,interval:2,pattern:[2,3,2]}], counts=zones.map(z=>Math.floor(perSide*z.share)); let sum=counts.reduce((a,x)=>a+x,0),k=0; while(sum<perSide){counts[k++%3]++;sum++;}
+      const capSchedule=[{row:0,zone:1,action:'bind',stitches:base}]; let row=0;
+      zones.forEach((z,i)=>{let left=counts[i],p=0;while(left>0){const v=Math.min(left,z.pattern[p++%z.pattern.length]);row+=z.interval;capSchedule.push({row,zone:z.zone,action:'decrease',stitches:v});left-=v;}});
+      const capBalance=sleeveTopSts-2*base-capSchedule.slice(1).reduce((a,x)=>a+2*x.stitches,0)-crown, sleeveIncreaseTotal=Math.max(0,sleeveTopSts-cuffSts), sleeveIncreaseCount=Math.ceil(sleeveIncreaseTotal/2), sleeveLengthCm=n(m.sleeveLenCm,58);
+      const increaseInterval=sleeveIncreaseCount?Math.max(2,Math.round((sleeveLengthCm-capHeightCm-5)*rg/sleeveIncreaseCount/2)*2):0;
+      const sleeveIncreaseSchedule=Array.from({length:sleeveIncreaseCount},(_,i)=>({row:(i+1)*increaseInterval,stitches:i===sleeveIncreaseCount-1?sleeveIncreaseTotal-i*2:2}));
+      return {gauge:{stitchesPer10cm:g*10,rowsPer10cm:rg*10,stsPerCm:g,rowsPerCm:rg},body:{halfBodySts,halfBodyCm,bodyLengthToArmhole,armholeDepthCm,armholeDepthRows,armholeLengthCm,armholeSteps,armholeSchedule,armholeBalance,shoulderSts,shoulderSlopeCm,shoulderSlopeRows,neckWidthCm,neckTotalSts:neckTotal,neckCenterSts:neckCenter,neckSideSts:Math.floor((neckTotal-neckCenter)/2),neckGroups:[3,2,1],necklineDepthFront:n(m.frontNeckDepth,neckWidthCm*.9),necklineDepthBack:n(m.backNeckDepth,Math.max(2,neckWidthCm*.25))},sleeve:{sleeveTopSts,cuffSts,sleeveLengthCm,capHeightCm,capRows,baseBindEach:base,decreasesEach:perSide,crownSts:crown,capSchedule,sleeveIncreaseTotal,sleeveIncreaseCount,increaseInterval,sleeveIncreaseSchedule,capCurveLengthCm:armholeLengthCm*(1+capEasePercent/100),capEasePercent},checks:{capBalance,armholeBalance,notes:['Кривая проймы оценена по глубине; перед вязанием измерьте фактическую длину кривой лекала.']}};
     }
 
+    function renderSetInPatternsSVG(c) {
+      const b=c.body,s=c.sleeve, f=v=>Number(v).toFixed(1).replace('.',','), esc=v=>String(v).replace(/[&<>]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]));
+      const arm=b.armholeSteps.map(x=>'-'+x).join(' / '), zones=[2,3,4].map(z=>s.capSchedule.filter(x=>x.zone===z).map(x=>'-'+x.stitches+'п.').join(' ')||'—');
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" role="img" aria-label="Чертежи детали и втачного рукава"><rect width="680" height="420" fill="#FDFBF7"/><g font-family="Inter,Arial,sans-serif" fill="#22362D"><text x="18" y="23" font-size="13" font-weight="700">ДЕТАЛЬ ТЕЛА · половина детали</text><text x="354" y="23" font-size="13" font-weight="700">РУКАВ · окат и зоны убавок</text><path d="M65 365 L65 112 C65 77 91 65 112 83 C129 98 126 119 153 132 L260 132 C286 119 281 98 300 83 C321 65 347 77 347 112 L347 365 Z" fill="#F7F2E9" stroke="#22362D" stroke-width="2.5"/><path d="M65 112 C65 77 91 65 112 83 C129 98 126 119 153 132 M347 112 C347 77 321 65 300 83 C281 98 286 119 260 132" fill="none" stroke="#C4623E" stroke-width="2.5"/><path d="M153 132 L260 132" stroke="#22362D" stroke-width="2.5"/><path d="M53 132 V365 M49 132 H57 M49 365 H57" stroke="#C4623E"/><text x="43" y="250" transform="rotate(-90 43 250)" text-anchor="middle" font-size="10" fill="#C4623E">до проймы: ${f(b.bodyLengthToArmhole)} см</text><text x="205" y="116" text-anchor="middle" font-size="10">плечо ${b.shoulderSts} п.</text><text x="205" y="151" text-anchor="middle" font-size="9" fill="#C4623E">пройма: ${esc(arm)} п.</text><text x="205" y="166" text-anchor="middle" font-size="9" fill="#C4623E">глубина ${f(b.armholeDepthCm)} см / ${b.armholeDepthRows} р.</text><text x="205" y="187" text-anchor="middle" font-size="9">горловина: ${b.neckTotalSts} п., центр ${b.neckCenterSts} п.</text><path d="M65 385 H347 M65 380 V390 M347 380 V390" stroke="#C4623E"/><text x="206" y="402" text-anchor="middle" font-size="10" fill="#C4623E">${f(b.halfBodyCm)} см · ${b.halfBodySts} п.</text><g transform="translate(350 0)"><path d="M135 365 L135 321 Q110 287 91 246 Q64 198 72 157 Q82 103 135 63 Q188 103 198 157 Q206 198 179 246 Q160 287 135 321 Z" fill="#F7F2E9" stroke="#22362D" stroke-width="2.5"/><path d="M72 157 Q82 103 135 63 Q188 103 198 157" fill="none" stroke="#C4623E" stroke-width="2.5"/><path d="M76 183 Q135 205 194 183 M88 232 Q135 249 182 232 M109 281 Q135 289 161 281" fill="none" stroke="#C4623E" stroke-dasharray="4 3"/><text x="135" y="45" text-anchor="middle" font-size="10" font-weight="700">Окат ${s.sleeveTopSts} п.</text><text x="135" y="100" text-anchor="middle" font-size="9" fill="#C4623E">Зона 4: ${esc(zones[2])}</text><text x="135" y="215" text-anchor="middle" font-size="9" fill="#C4623E">Зона 3: ${esc(zones[1])}</text><text x="135" y="263" text-anchor="middle" font-size="9" fill="#C4623E">Зона 2: ${esc(zones[0])}</text><text x="135" y="310" text-anchor="middle" font-size="9">Зона 1: закрыть ${s.baseBindEach} п./стор.</text><text x="135" y="385" text-anchor="middle" font-size="10" fill="#C4623E">вершина ${s.crownSts} п. · ${s.capRows} р.</text><text x="135" y="402" text-anchor="middle" font-size="9">манжета ${s.cuffSts} п. · окат ${f(s.capHeightCm)} см</text></g><text x="18" y="416" font-size="8" fill="#8A6A50">Схема условная, не в масштабе. Кривую проймы уточнить по фактическому лекалу.</text></g></svg>`;
+    }
+
+    function renderSetInInstructionsHTML(c) {
+      const b=c.body,s=c.sleeve, list=a=>a.map(x=>`<li><b>${x.row===0?'Начальный ряд':'Ряд '+x.row}:</b> ${x.action==='bind'?'закрыть':'убавить'} ${x.stitches} п. с каждой стороны.</li>`).join('');
+      return `<div class="space-y-3 text-xs text-forest-800"><p><b>Плотность:</b> ${c.gauge.stitchesPer10cm} п. × ${c.gauge.rowsPer10cm} р. в 10 см.</p><h4 class="font-bold">1. Пройма</h4><ol class="list-decimal pl-5">${list(b.armholeSchedule)}</ol><p>Остаток после симметричных закрытий: ${b.armholeBalance} п.</p><h4 class="font-bold">2. Горловина</h4><p>Центр закрыть ${b.neckCenterSts} п.; затем с каждой стороны выполнить группы 3, 2, 1 п. во 2-м ряду. Глубина переда ${b.necklineDepthFront} см, спинки ${b.necklineDepthBack} см.</p><h4 class="font-bold">3. Плечевой скос</h4><p>${b.shoulderSlopeCm} см / ${b.shoulderSlopeRows} р.; разделить на 3 группы укороченных рядов. Расчётное плечо ${b.shoulderSts} п.</p><h4 class="font-bold">4. Рукав</h4><p>От манжеты ${s.cuffSts} п. до ${s.sleeveTopSts} п.: прибавить ${s.sleeveIncreaseTotal} п. (${s.sleeveIncreaseCount} парных прибавок), ориентир интервала ${s.increaseInterval} р.</p><h4 class="font-bold">5. Окат — порядный план</h4><p>В начале закрыть по ${s.baseBindEach} п. с каждой стороны.</p><ol class="list-decimal pl-5">${list(s.capSchedule.filter(x=>x.action==='decrease'))}</ol><p>Оставшиеся ${s.crownSts} п. вершины закрыть за один приём.</p><p class="font-bold ${c.checks.capBalance===0?'text-forest-800':'text-red-700'}">Баланс петель оката: ${c.checks.capBalance} п. ${c.checks.capBalance===0?'— сходится':'— требуется корректировка'}.</p><p>Длина кривой проймы ~${b.armholeLengthCm.toFixed(1)} см; оката с посадкой ${s.capEasePercent}% ~${s.capCurveLengthCm.toFixed(1)} см. ${c.checks.notes[0]}</p></div>`;
+    }
+
+    function buildSetinSteps(m, g, rg, round, neckType) { const calc=calculateSetInSleeve(m,{stitchesPer10cm:g*10,rowsPer10cm:rg*10}); return [{title:'Параметрические чертежи и расчёт втачного рукава',text:renderSetInInstructionsHTML(calc),svg:renderSetInPatternsSVG(calc)}]; }
     function saveJumperToProjects() {
       if (!lastGeneratedJumper) generateJumperModel();
       if (!lastGeneratedJumper) return;
