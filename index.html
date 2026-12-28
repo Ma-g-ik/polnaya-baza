@@ -3529,8 +3529,8 @@ const imgHtml = safePhoto
 <div class="text-xs text-terracotta-600 font-medium">🧶 ${escapeHtml(yarnName)} • 🥢 ${escapeHtml(p.needles)}</div>
               </div>
               <div class="flex items-center gap-2">
-                <button onclick="setProjectActiveInTimer(${p.id})" class="px-2.5 py-1 rounded-xl bg-forest-800 text-cream-50 text-[11px] font-semibold hover:bg-forest-900">В мастерскую</button>
-                <button onclick="deleteProject(${p.id})" class="text-xs text-forest-700/50 hover:text-red-600">✕</button>
+                <button onclick="setProjectActiveInTimer(${Number(p.id)})" class="px-2.5 py-1 rounded-xl bg-forest-800 text-cream-50 text-[11px] font-semibold hover:bg-forest-900">В мастерскую</button>
+                <button onclick="deleteProject(${Number(p.id)})" class="text-xs text-forest-700/50 hover:text-red-600">✕</button>
               </div>
             </div>
             ${p.notes ? `<p class="text-xs text-forest-800 bg-cream-50 p-2.5 rounded-xl border border-cream-200">${escapeHtml(p.notes)}</p>` : ''}
