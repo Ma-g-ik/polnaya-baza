@@ -4978,7 +4978,7 @@ const imgHtml = safePhoto
       const W=forModal?1200:960,H=forModal?760:600,cxL=250,cxR=690,top=82;
       const cm=(v,fallback)=>Number.isFinite(Number(v))&&Number(v)>0?Number(v):fallback;
       const bodyW=Math.max(150,Math.min(290,cm(c.halfBustCm,51)*4.3));
-      const bodyH=Math.max(280,Math.min(450,cm(c.bodyLenCm,62)*6.3));
+      const bodyH=Math.max(105,Math.min(220,c.bodyLenCm*2.1));
       const bot=top+bodyH,left=cxL-bodyW/2,right=cxL+bodyW/2;
       const depth=Math.max(90,Math.min(bodyH*.48,cm(c.armholeDepthCm,20)*6.75));
       const shW=Math.max(42,Math.min(bodyW*.42,cm(c.shoulderCm,12)*5.8));
