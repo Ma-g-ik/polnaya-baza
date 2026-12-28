@@ -4933,12 +4933,12 @@ const imgHtml = safePhoto
         ['2. Спинка: прямо до проймы', 'Вяжите прямо ' + c.bodyToArmholeRows + ' р. до начала проймы. Расчётная глубина проймы — ' + fmt(c.armholeDepthCm) + ' см.'],
         ['3. Спинка: пройма', 'Формируйте пройму по ступеням: убавки выполняйте с обеих сторон в указанных рядах.', armTable],
         ['4. Спинка: скос плеча', 'Формируйте скос укороченными рядами: ' + c.shoulderGroups + ' групп. Ориентиры разворотов: ' + c.shoulderTurnRows.join(', ') + ' р.'],
-        ['6. Перед: набор и резинка', 'Наберите <b>' + c.bodySts + ' п.</b> и свяжите резинку ' + c.ribRows + ' р.'],
-        ['7. Перед: прямо до проймы', 'Вяжите прямо ' + c.bodyToArmholeRows + ' р. до начала проймы.'],
-        ['10. Перед: скос плеча', 'Выполните скос плеча на ' + c.shoulderSlopeRows + ' р., симметрично спинке.'],
-        ['11. Рукав: набор и манжета', 'Наберите <b>' + c.cuffSts + ' п.</b>, манжета ' + c.sleeveCuffRows + ' р. (' + fmt(c.cuffCm) + ' см).'],
-        ['13. Рукав: окат', 'Формируйте окат по четырём зонам, выполняя убавки по указанным рядам.', capTable],
-        ['15. Сборка и ВТО', 'Сшейте плечевые и боковые швы. Вшейте рукав, совместив центр оката с плечевым швом. Предварительная посадка: ' + fmt(c.fitPercent) + '%. Выполните ВТО.']
+        ['5. Перед: набор и резинка', 'Наберите <b>' + c.bodySts + ' п.</b> и свяжите резинку ' + c.ribRows + ' р.'],
+        ['6. Перед: прямо до проймы', 'Вяжите прямо ' + c.bodyToArmholeRows + ' р. до начала проймы.'],
+        ['7. Перед: скос плеча', 'Выполните скос плеча на ' + c.shoulderSlopeRows + ' р., симметрично спинке.'],
+        ['8. Рукав: набор и манжета', 'Наберите <b>' + c.cuffSts + ' п.</b>, манжета ' + c.sleeveCuffRows + ' р. (' + fmt(c.cuffCm) + ' см).'],
+        ['9. Рукав: окат', 'Формируйте окат по четырём зонам, выполняя убавки по указанным рядам.', capTable],
+        ['10. Сборка и ВТО', 'Сшейте плечевые и боковые швы. Вшейте рукав, совместив центр оката с плечевым швом. Предварительная посадка: ' + fmt(c.fitPercent) + '%. Выполните ВТО.']
       ];
       const html = cards.map(x => '<section class="rounded-xl bg-cream-50 border border-cream-300 p-3 space-y-2"><h4 class="font-semibold text-forest-900">' + x[0] + '</h4><p class="text-xs text-forest-700 leading-relaxed">' + x[1] + '</p>' + (x[2] ? '<div class="overflow-x-auto">' + x[2] + '</div>' : '') + '</section>').join('');
       return '<div class="space-y-3"><div class="rounded-2xl bg-forest-800 text-cream-50 p-4"><div class="text-xs uppercase tracking-wider text-ochre-500 font-bold mb-2">Втачной рукав · сводка</div><div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"><div><span class="text-cream-200">Тело:</span><br><b>' + c.bodySts + ' п. × ' + c.bodyRows + ' р.</b></div><div><span class="text-cream-200">Пройма:</span><br><b>' + fmt(c.armholeDepthCm) + ' см / ' + c.armholeDepthRows + ' р.</b></div><div><span class="text-cream-200">Окат:</span><br><b>' + fmt(c.capHeightCm) + ' см / ' + c.capHeightRows + ' р.</b></div><div><span class="text-cream-200">Рукав:</span><br><b>' + c.cuffSts + ' → ' + c.upperArmSts + ' п. / ' + c.sleeveRows + ' р.</b></div></div></div>' + html + '<p class="text-xs text-forest-600">Схема и расчёт ориентировочные: форму кривых, посадку и точки формирования проверьте по образцу и примерке.</p></div>';
