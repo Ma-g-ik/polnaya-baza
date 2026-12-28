@@ -3401,8 +3401,8 @@ const imgHtml = safePhoto
                   <span class="font-bold text-sm text-forest-900">${y.weight} г</span>                  <span class="text-[11px] text-forest-700/80">(~${metersLeft} м)</span>
                 </div>
                 <div class="flex items-center gap-1">
-                  <button onclick="adjustYarnWeight(${y.id}, -25)" class="px-2 py-1 rounded-lg bg-cream-200 hover:bg-cream-300 text-xs font-bold">−25г</button>
-                  <button onclick="adjustYarnWeight(${y.id}, 50)" class="px-2 py-1 rounded-lg bg-forest-800 text-cream-50 text-xs font-bold">+50г</button>
+                  <button onclick="adjustYarnWeight(${Number(y.id)}, -25)" class="px-2 py-1 rounded-lg bg-cream-200 hover:bg-cream-300 text-xs font-bold">−25г</button>
+                  <button onclick="adjustYarnWeight(${Number(y.id)}, 50)" class="px-2 py-1 rounded-lg bg-forest-800 text-cream-50 text-xs font-bold">+50г</button>
                 </div>
               </div>
             </div>
