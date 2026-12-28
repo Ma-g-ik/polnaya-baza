@@ -4975,10 +4975,23 @@ const imgHtml = safePhoto
       if(host) host.innerHTML=buildFlatSketchSVG(calc||{},false);
     }
     function buildFlatSketchSVG(c,forModal) {
-      const W=forModal?1200:960,H=forModal?760:600,cxL=250,cxR=690,top=82,bodyW=220,bodyH=390,bot=top+bodyH,left=cxL-bodyW/2,right=cxL+bodyW/2,depth=135,shW=bodyW*.32,neckW=bodyW*.28;
-      const body='M '+left+' '+bot+' L '+left+' '+(top+depth)+' Q '+left+' '+(top+depth*.4)+' '+(left+58)+' '+(top+30)+' L '+(left+shW)+' '+top+' Q '+cxL+' '+(top+50)+' '+(right-shW)+' '+top+' L '+(right-58)+' '+(top+30)+' Q '+right+' '+(top+depth*.4)+' '+right+' '+(top+depth)+' L '+right+' '+bot+' Z';
-      const sx=cxR,st=top+30,sb=bot,cap=top-20,sw=126,cuff=68;
-      const sleeve='M '+(sx-sw/2)+' '+st+' Q '+sx+' '+(cap-35)+' '+(sx+sw/2)+' '+st+' L '+(sx+cuff/2)+' '+sb+' L '+(sx-cuff/2)+' '+sb+' Z';
+      const W=forModal?1200:960,H=forModal?760:600,cxL=250,cxR=690,top=82;
+      const cm=(v,fallback)=>Number.isFinite(Number(v))&&Number(v)>0?Number(v):fallback;
+      const bodyW=Math.max(150,Math.min(290,cm(c.halfBustCm,51)*4.3));
+      const bodyH=Math.max(280,Math.min(450,cm(c.bodyLenCm,62)*6.3));
+      const bot=top+bodyH,left=cxL-bodyW/2,right=cxL+bodyW/2;
+      const depth=Math.max(90,Math.min(bodyH*.48,cm(c.armholeDepthCm,20)*6.75));
+      const shW=Math.max(42,Math.min(bodyW*.42,cm(c.shoulderCm,12)*5.8));
+      const neckW=Math.max(34,Math.min(bodyW*.48,cm(c.neckWidthCm,20)*3.05));
+      const shoulderDrop=Math.max(8,Math.min(28,cm(c.shoulderSlopeCm,2.5)*5));
+      const body='M '+left+' '+bot+' L '+left+' '+(top+depth)+' Q '+left+' '+(top+depth*.4)+' '+(left+bodyW*.26)+' '+(top+shoulderDrop)+' L '+(left+shW)+' '+top+' Q '+cxL+' '+(top+shoulderDrop*1.7)+' '+(right-shW)+' '+top+' L '+(right-bodyW*.26)+' '+(top+shoulderDrop)+' Q '+right+' '+(top+depth*.4)+' '+right+' '+(top+depth)+' L '+right+' '+bot+' Z';
+      const sx=cxR,st=top+30,sb=bot;
+      const capHeight=Math.max(42,Math.min(115,cm(c.capHeightCm,18)*3.6)),cap=st-capHeight;
+      const sw=Math.max(88,Math.min(190,cm(c.upperArmCm,36)*3.5));
+      const cuff=Math.max(48,Math.min(125,cm(c.cuffCm,20)*3.4));
+      const sleeveH=Math.max(220,Math.min(430,cm(c.sleeveLenCm,58)*6.3));
+      const sleeveBottom=st+sleeveH;
+      const sleeve='M '+(sx-sw/2)+' '+st+' Q '+sx+' '+(cap-35)+' '+(sx+sw/2)+' '+st+' L '+(sx+cuff/2)+' '+sleeveBottom+' L '+(sx-cuff/2)+' '+sleeveBottom+' Z';
       const n=v=>Number(v||0).toFixed(1).replace('.',',');
       const marker=(id,color)=>'<marker id="'+id+'" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="'+color+'"/></marker>';
       const label=(x,y,t,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="12" font-weight="700" fill="#853B20">'+t+'</text>';
