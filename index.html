@@ -617,6 +617,7 @@
                   <span id="jmp-model-badge-standard" class="px-2.5 py-0.5 rounded-full bg-forest-800 text-cream-50 text-[11px] font-semibold">Реглан • Свободный</span>
                 </div>
                 <svg id="jumper-blueprint-svg" viewBox="0 0 460 350" role="img" aria-label="Эскиз внешнего вида джемпера" class="w-full max-w-lg h-auto cursor-pointer" onclick="openConstructionModal()"></svg>
+                <div id="jmp-pattern-sheet" class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3"></div>
                 <p class="text-[11px] text-forest-700 mt-2 text-center">Это эскиз фасона, а не выкройка в масштабе. Точные числа и порядок вязания — в инструкции ниже.</p>
               </div>
 
@@ -1687,7 +1688,10 @@ function escapeHtml(value) {
         gain.connect(ctx.destination);
         osc.start();
         osc.stop(ctx.currentTime + duration);
-      } catch (e) {}    }
+      } catch (e) {
+        // Web Audio недоступен — звуковой отклик необязателен.
+      }
+    }
 
     // Переключение 4 главных вкладок
     function toggleMobilePreview(force) {
@@ -2138,7 +2142,7 @@ function escapeHtml(value) {
           </div>
           <div class="flex items-center justify-between gap-2 mt-1">
             <button onclick="changeCustomCounter(${item.id}, -1)" class="w-8 h-8 rounded-xl bg-cream-200 hover:bg-cream-300 font-bold text-forest-900">−</button>
-            <span class="font-serif text-2xl font-bold text-forest-900">${item.val}</span>
+            <span class="font-serif text-2xl font-bold text-forest-900">${Number(item.val) || 0}</span>
             <button onclick="changeCustomCounter(${item.id}, 1)" class="w-8 h-8 rounded-xl bg-forest-800 hover:bg-forest-900 font-bold text-cream-50">+</button>
           </div>
         </div>
@@ -2161,7 +2165,7 @@ function escapeHtml(value) {
     function changeCustomCounter(id, delta) {
       const counter = appState.workshop.customCounters.find(c => c.id === id);
       if (!counter) return;
-      counter.val = Math.max(0, counter.val + delta);
+      counter.val = Math.max(0, (Number(counter.val) || 0) + delta);
       playClickSound(delta > 0 ? 540 : 400, 0.04);
       saveState();
       renderCustomCounters();
@@ -3005,7 +3009,7 @@ function escapeHtml(value) {
     function selectChartTool(t){chartTool=t;document.querySelectorAll('[id^="chart-tool-"]').forEach(b=>{const on=b.id==='chart-tool-'+t;b.setAttribute('aria-pressed',String(on));b.classList.toggle('bg-forest-800',on);b.classList.toggle('text-white',on);b.classList.toggle('bg-cream-200',!on);});}
     function renderChartLayerControls(){const el=document.getElementById('chart-layer-select');if(!el)return;el.innerHTML=chartLayers.map(l=>'<option value="'+l.id+'">'+(l.visible?'● ':'○ ')+String(l.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</option>').join('');el.value=activeChartLayerId;const a=chartLayers.find(v=>v.id===activeChartLayerId);const st=document.getElementById('chart-layer-status');if(st)st.textContent=(a?.visible?'Виден':'Скрыт')+' · '+chartLayers.length+' сл.';}
     function switchChartLayer(id){syncActiveChartLayer();const a=chartLayers.find(v=>v.id===id);if(!a)return;activeChartLayerId=id;chartGrid=a.grid;chartCableStrokes=a.cables;renderChartLayerControls();renderChartCanvas();}
-    function addChartLayer(){syncActiveChartLayer();pushChartHistory();const id='layer-'+Date.now();const a={id,name:'Слой '+(chartLayers.length+1),visible:true,grid:Array.from({length:chartRows},()=>Array.from({length:chartCols},()=>createEmptyCell(null,null))),cables:[]};chartLayers.push(a);activeChartLayerId=id;chartGrid=a.grid;chartCableStrokes=a.cables;renderChartLayerControls();renderChartCanvas();saveChartProject(false);}
+    function addChartLayer(){if(chartLayers.length>=20){showToast('Достигнут лимит: не более 20 слоёв.','info');return;}syncActiveChartLayer();pushChartHistory();const id='layer-'+Date.now();const a={id,name:'Слой '+(chartLayers.length+1),visible:true,grid:Array.from({length:chartRows},()=>Array.from({length:chartCols},()=>createEmptyCell(null,null))),cables:[]};chartLayers.push(a);activeChartLayerId=id;chartGrid=a.grid;chartCableStrokes=a.cables;renderChartLayerControls();renderChartCanvas();saveChartProject(false);}
     function renameChartLayer(){const a=chartLayers.find(v=>v.id===activeChartLayerId);if(!a)return;const n=prompt('Название слоя:',a.name);if(n?.trim()){pushChartHistory();a.name=n.trim().slice(0,40);renderChartLayerControls();saveChartProject(false);}}
     function toggleChartLayerVisibility(){const a=chartLayers.find(v=>v.id===activeChartLayerId);if(!a)return;pushChartHistory();a.visible=!a.visible;if(!chartLayers.some(v=>v.visible))a.visible=true;renderChartLayerControls();renderChartCanvas();saveChartProject(false);}
     function deleteChartLayer(){if(chartLayers.length<2)return showToast('Нельзя удалить последний слой.');const i=chartLayers.findIndex(v=>v.id===activeChartLayerId);if(i<0||!confirm('Удалить выбранный слой?'))return;pushChartHistory();chartLayers.splice(i,1);const a=chartLayers[Math.max(0,i-1)];activeChartLayerId=a.id;chartGrid=a.grid;chartCableStrokes=a.cables;renderChartLayerControls();renderChartCanvas();saveChartProject(false);}
@@ -3016,7 +3020,7 @@ function escapeHtml(value) {
     function getCompositeChartCell(r,c){let out={color:'#FFFFFF',sym:null};chartLayers.forEach(l=>{if(!l.visible)return;const v=l.grid?.[r]?.[c];if(v){if(v.color)out.color=v.color;if(v.sym)out.sym=v.sym;}});return out;}
     function floodFillChart(r,c){const old=chartGrid[r][c],next={color:currentStitchTool==='color'?currentChartColor:old.color,sym:currentStitchTool==='color'?old.sym:currentStitchTool};const key=v=>(v.color||'')+'|'+(v.sym||'');if(key(old)===key(next))return;const stack=[[r,c]],seen=new Set();while(stack.length){const[p,q]=stack.pop(),id=p+':'+q;if(seen.has(id)||key(chartGrid[p][q])!==key(old))continue;seen.add(id);chartGrid[p][q]={...next};if(p>0)stack.push([p-1,q]);if(p<chartRows-1)stack.push([p+1,q]);if(q>0)stack.push([p,q-1]);if(q<chartCols-1)stack.push([p,q+1]);}}
     function applyChartShape(end){if(!chartShapeStart||!end)return;const a=chartShapeStart,b=end,pts=[];if(chartTool==='line'){let x=a.c,y=a.r,dx=Math.abs(b.c-x),sx=x<b.c?1:-1,dy=-Math.abs(b.r-y),sy=y<b.r?1:-1,err=dx+dy;while(true){pts.push([y,x]);if(x===b.c&&y===b.r)break;const e=2*err;if(e>=dy){err+=dy;x+=sx;}if(e<=dx){err+=dx;y+=sy;}}}else{for(let r=Math.min(a.r,b.r);r<=Math.max(a.r,b.r);r++)for(let c=Math.min(a.c,b.c);c<=Math.max(a.c,b.c);c++)if(r===Math.min(a.r,b.r)||r===Math.max(a.r,b.r)||c===Math.min(a.c,b.c)||c===Math.max(a.c,b.c))pts.push([r,c]);}pts.forEach(([r,c])=>{if(currentStitchTool==='color')chartGrid[r][c].color=currentChartColor;else chartGrid[r][c].sym=currentStitchTool;});chartShapeStart=null;chartShapeEnd=null;renderChartCanvas();saveChartProject(false);}
-    function initChartProject(){try{const raw=localStorage.getItem(CHART_STORAGE_KEY);if(raw)restoreChartSnapshot(raw);}catch(e){console.warn('Не удалось загрузить схему:',e);}renderChartLayerControls();selectChartTool('brush');}
+    function initChartProject(){let restored=false;try{const raw=localStorage.getItem(CHART_STORAGE_KEY);if(raw){restoreChartSnapshot(raw);restored=true;}}catch(e){console.warn('Не удалось загрузить схему:',e);}renderChartLayerControls();selectChartTool('brush');if(!restored)renderChartCanvas();}
 
     function renderChartCanvas() {
       const canvas = document.getElementById('knitting-chart-canvas');
@@ -3347,11 +3351,11 @@ function escapeHtml(value) {
         <div class="p-3 rounded-2xl bg-cream-100 border border-cream-300 flex items-start justify-between gap-3">
           <div>
             <div class="flex items-center gap-2">
-              <span class="font-mono text-xs font-bold text-terracotta-600">${item.term}</span>
+              <span class="font-mono text-xs font-bold text-terracotta-600">${escapeHtml(item.term)}</span>
               <span class="px-1.5 py-0.2 rounded bg-cream-200 text-[10px] font-bold text-forest-800">${item.lang}</span>
             </div>
-            <div class="text-xs font-semibold text-forest-900 mt-0.5">${item.ru}</div>
-            <div class="text-[11px] text-forest-700/80">${item.note}</div>
+            <div class="text-xs font-semibold text-forest-900 mt-0.5">${escapeHtml(item.ru)}</div>
+            <div class="text-[11px] text-forest-700/80">${escapeHtml(item.note)}</div>
           </div>
         </div>
       `).join('');
@@ -3773,7 +3777,6 @@ const imgHtml = safePhoto
         }
       }
 
-      // 7. Отрисовка SVG-эскиза и схемы-чертежа основных измерений
 
 
       // 8. Генерация подробной пошаговой инструкции с учетом ростка
@@ -3820,6 +3823,7 @@ const imgHtml = safePhoto
         totalBodyRows, sleeveRows, gSts10, gRows10, stsPerCm, rowsPerCm
       };
       renderJumperTechnicalFlat(lastGeneratedJumper);
+      renderJumperPatternSheet(lastGeneratedJumper);
       if (sleeveType === 'setin') {
         const calc = calculateSetInSleeve({
           bustCm: bust, easeCm: easeCm, bodyLenCm: totalLenCm,
@@ -3929,6 +3933,7 @@ const imgHtml = safePhoto
         <text x="${armDimX+7}" y="${armMidY+12}" class="smalltext">${fmt(armholeRows)} р.</text>`;
 
       const armLabelX = Math.min(410, rightEdge + 28);
+      const metadataTopY = m.silhouette === 'oversize' && m.sleeveLenType === 'long' ? 205 : 50;
       const armDim = `
         <path d="M${armLabelX} ${topY+32} Q${armLabelX+13} ${topY+44} ${armLabelX} ${topY+55}" fill="none" stroke="#C4623E" stroke-width="1.3" marker-end="url(#jmp-arrow-accent)"/>
         <text x="${armLabelX+3}" y="${topY+70}" class="smalltext strong">${fmt(armCm)} см</text>
@@ -3983,12 +3988,12 @@ const imgHtml = safePhoto
         <text x="${cx}" y="${widthDimY+22}" text-anchor="middle" class="smalltext">Ширина плоской детали · обхват изделия ${fmt(m.finishedBustCm)} см</text>
         ${armholeDim}
         ${armDim}
-        <text x="418" y="50" class="dimtext">Горловина</text>
-        <text x="418" y="63" class="smalltext">${neckType === 'v' ? 'V-образная' : 'круглая'} · ${fmt(m.neckCm)} см</text>
-        <text x="418" y="86" class="dimtext">Манжета</text>
-        <text x="418" y="99" class="smalltext">${fmt(m.cuffCm)} см</text>
-        <text x="418" y="122" class="dimtext">Плотность</text>
-        <text x="418" y="135" class="smalltext">${fmt(m.gSts10)} п. × ${fmt(m.gRows10)} р.</text>
+        <text x="418" y="${metadataTopY}" class="dimtext">Горловина</text>
+        <text x="418" y="${metadataTopY+13}" class="smalltext">${neckType === 'v' ? 'V-образная' : 'круглая'} · ${fmt(m.neckCm)} см</text>
+        <text x="418" y="${metadataTopY+36}" class="dimtext">Манжета</text>
+        <text x="418" y="${metadataTopY+49}" class="smalltext">${fmt(m.cuffCm)} см</text>
+        <text x="418" y="${metadataTopY+72}" class="dimtext">Плотность</text>
+        <text x="418" y="${metadataTopY+85}" class="smalltext">${fmt(m.gSts10)} п. × ${fmt(m.gRows10)} р.</text>
         ${legend}
         <text x="${cx}" y="414" text-anchor="middle" class="smalltext">Схема условная, не является выкройкой в масштабе</text>
       `;
@@ -4559,7 +4564,8 @@ function openJumperConstructionDiagram(m) {
     }
     
     function scrollToJumperBlueprint() {
-      document.getElementById('jumper-blueprint-svg')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const target=document.getElementById('jmp-sleeve-type')?.value==='setin'?'jumper-flat-container':'jumper-blueprint-svg';
+      document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
     
     function sendJumperToWorkshopCounters() {
@@ -5004,7 +5010,7 @@ function openJumperConstructionDiagram(m) {
       const n=v=>Number(v||0).toFixed(1).replace('.',',');
       const marker=(id,color)=>'<marker id="'+id+'" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="'+color+'"/></marker>';
       const label=(x,y,t,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="12" font-weight="700" fill="#853B20">'+t+'</text>';
-      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="100%" style="display:block;height:auto;font-family:Inter,sans-serif" role="img" aria-label="Технический чертёж деталей втачного рукава"><defs><pattern id="flat-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#EFE5D5"/></pattern><pattern id="flat-knit" width="10" height="8" patternUnits="userSpaceOnUse"><path d="M1 7L5 2L9 7" fill="none" stroke="#22362D" opacity=".25"/></pattern><pattern id="flat-rib" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M1 0V5" stroke="#22362D" opacity=".5"/></pattern>'+marker('flat-a','#C4623E')+marker('flat-b','#17251E')+'</defs><rect width="'+W+'" height="'+H+'" fill="#FDFBF7"/><rect width="'+W+'" height="'+H+'" fill="url(#flat-grid)"/><text x="'+cxL+'" y="42" text-anchor="middle" font-size="17" font-weight="700" fill="#22362D">ДЕТАЛЬ ТЕЛА С ПРОЙМОЙ</text><path d="'+body+'" fill="#F7F2E9" stroke="#22362D" stroke-width="3"/><path d="'+body+'" fill="url(#flat-knit)"/><path d="M '+(cxL-neckW/2)+' '+top+' Q '+cxL+' '+(top+50)+' '+(cxL+neckW/2)+' '+top+'" fill="none" stroke="#22362D" stroke-width="3"/><rect x="'+left+'" y="'+(bot-14)+'" width="'+bodyW+'" height="14" fill="url(#flat-rib)" stroke="#22362D"/>'+label(cxL,bot+42,n(c.halfBustCm||51)+' см · '+(c.bodySts||204)+' п.')+'<line x1="'+(left-25)+'" y1="'+top+'" x2="'+(left-25)+'" y2="'+bot+'" stroke="#17251E" stroke-dasharray="4 3" marker-start="url(#flat-b)" marker-end="url(#flat-b)"/><text x="'+(left-38)+'" y="'+(top+bodyH/2)+'" transform="rotate(-90 '+(left-38)+' '+(top+bodyH/2)+')" text-anchor="middle" font-size="12" fill="#17251E">'+(c.bodyRows||197)+' р.</text>'+label(cxL,top+depth+20,'Пройма '+n(c.armholeDepthCm||20)+' см · '+(c.armholeDepthRows||56)+' р.')+'<text x="'+cxR+'" y="42" text-anchor="middle" font-size="17" font-weight="700" fill="#22362D">ВТАЧНОЙ РУКАВ С ОКАТОМ</text><path d="'+sleeve+'" fill="#EFE5D5" stroke="#22362D" stroke-width="3"/><path d="'+sleeve+'" fill="url(#flat-knit)"/><rect x="'+(sx-cuff/2)+'" y="'+(sleeveBottom-13)+'" width="'+cuff+'" height="13" fill="url(#flat-rib)" stroke="#22362D"/>'+label(sx,cap-8,'Вершина '+(c.capTopSts||16)+' п.')+label(sx,st+28,'Верх '+(c.upperArmSts||77)+' п.')+label(sx,sleeveBottom+35,'Манжета '+(c.cuffSts||43)+' п.')+'<path d="M '+(sx-sw/2)+' '+(st+75)+'H '+(sx+sw/2)+' M '+(sx-sw/2)+' '+(st+135)+'H '+(sx+sw/2)+' M '+(sx-sw/2)+' '+(st+195)+'H '+(sx+sw/2)+'" stroke="#C4623E" stroke-dasharray="5 4"/>'+label(sx+sw/2+22,st+79,'З1: '+(c.capZone1Sts||4)+' п.','start')+label(sx+sw/2+22,st+139,'З2: '+(c.capZone2Sts||0)+' п.','start')+label(sx+sw/2+22,st+199,'З3: '+(c.capZone3Sts||0)+' п.','start')+label(sx+sw/2+22,st+245,'З4: '+(c.capZone4Sts||0)+' п.','start')+label(sx,sleeveBottom+65,'Окат '+n(c.capHeightCm||18)+' см · '+(c.capHeightRows||50)+' р.')+'<text x="24" y="'+(H-38)+'" font-size="12" fill="#22362D">Плечо '+(c.shoulderSts||24)+' п. · горловина '+(c.neckWidthSts||0)+' п. · скос плеча '+(c.shoulderSlopeRows||0)+' р.</text><text x="'+(W-24)+'" y="'+(H-38)+'" text-anchor="end" font-size="11" fill="#8A6A50">Схема условная, не в масштабе</text></svg>';
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="100%" style="display:block;height:auto;font-family:Inter,sans-serif" role="img" aria-label="Технический чертёж деталей втачного рукава"><defs><pattern id="flat-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#EFE5D5"/></pattern><pattern id="flat-knit" width="10" height="8" patternUnits="userSpaceOnUse"><path d="M1 7L5 2L9 7" fill="none" stroke="#22362D" opacity=".25"/></pattern><pattern id="flat-rib" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M1 0V5" stroke="#22362D" opacity=".5"/></pattern>'+marker('flat-b','#17251E')+'</defs><rect width="'+W+'" height="'+H+'" fill="#FDFBF7"/><rect width="'+W+'" height="'+H+'" fill="url(#flat-grid)"/><text x="'+cxL+'" y="42" text-anchor="middle" font-size="17" font-weight="700" fill="#22362D">ДЕТАЛЬ ТЕЛА С ПРОЙМОЙ</text><path d="'+body+'" fill="#F7F2E9" stroke="#22362D" stroke-width="3"/><path d="'+body+'" fill="url(#flat-knit)"/><path d="M '+(cxL-neckW/2)+' '+top+' Q '+cxL+' '+(top+50)+' '+(cxL+neckW/2)+' '+top+'" fill="none" stroke="#22362D" stroke-width="3"/><rect x="'+left+'" y="'+(bot-14)+'" width="'+bodyW+'" height="14" fill="url(#flat-rib)" stroke="#22362D"/>'+label(cxL,bot+42,n(c.halfBustCm||51)+' см · '+(c.bodySts||204)+' п.')+'<line x1="'+(left-25)+'" y1="'+top+'" x2="'+(left-25)+'" y2="'+bot+'" stroke="#17251E" stroke-dasharray="4 3" marker-start="url(#flat-b)" marker-end="url(#flat-b)"/><text x="'+(left-38)+'" y="'+(top+bodyH/2)+'" transform="rotate(-90 '+(left-38)+' '+(top+bodyH/2)+')" text-anchor="middle" font-size="12" fill="#17251E">'+(c.bodyRows||197)+' р.</text>'+label(cxL,top+depth+20,'Пройма '+n(c.armholeDepthCm||20)+' см · '+(c.armholeDepthRows||56)+' р.')+'<text x="'+cxR+'" y="42" text-anchor="middle" font-size="17" font-weight="700" fill="#22362D">ВТАЧНОЙ РУКАВ С ОКАТОМ</text><path d="'+sleeve+'" fill="#EFE5D5" stroke="#22362D" stroke-width="3"/><path d="'+sleeve+'" fill="url(#flat-knit)"/><rect x="'+(sx-cuff/2)+'" y="'+(sleeveBottom-13)+'" width="'+cuff+'" height="13" fill="url(#flat-rib)" stroke="#22362D"/>'+label(sx,cap-8,'Вершина '+(c.capTopSts||16)+' п.')+label(sx,st+28,'Верх '+(c.upperArmSts||77)+' п.')+label(sx,sleeveBottom+35,'Манжета '+(c.cuffSts||43)+' п.')+'<path d="M '+(sx-sw/2)+' '+(st+75)+'H '+(sx+sw/2)+' M '+(sx-sw/2)+' '+(st+135)+'H '+(sx+sw/2)+' M '+(sx-sw/2)+' '+(st+195)+'H '+(sx+sw/2)+'" stroke="#C4623E" stroke-dasharray="5 4"/>'+label(sx+sw/2+22,st+79,'З1: '+(c.capZone1Sts||4)+' п.','start')+label(sx+sw/2+22,st+139,'З2: '+(c.capZone2Sts||0)+' п.','start')+label(sx+sw/2+22,st+199,'З3: '+(c.capZone3Sts||0)+' п.','start')+label(sx+sw/2+22,st+245,'З4: '+(c.capZone4Sts||0)+' п.','start')+label(sx,sleeveBottom+65,'Окат '+n(c.capHeightCm||18)+' см · '+(c.capHeightRows||50)+' р.')+'<text x="24" y="'+(H-38)+'" font-size="12" fill="#22362D">Плечо '+(c.shoulderSts||24)+' п. · горловина '+(c.neckWidthSts||0)+' п. · скос плеча '+(c.shoulderSlopeRows||0)+' р.</text><text x="'+(W-24)+'" y="'+(H-38)+'" text-anchor="end" font-size="11" fill="#8A6A50">Схема условная, не в масштабе</text></svg>';
     }
     function openFlatSketchModal() {
       const modal=document.getElementById('flat-sketch-modal'),host=document.getElementById('flat-sketch-modal-content');
