@@ -4179,7 +4179,9 @@ const imgHtml = safePhoto
       return {lineSts,sleeveStart,backStart,frontStart,increaseRounds,sleeveAtSplit,bodyBeforeUnderarm,underarmEach,bodyAtSplit,bodyTarget:m.bodyTotalSts,bodyDifference:m.bodyTotalSts-bodyAtSplit,yokeRows:Math.max(1,Math.round(m.yokeDepthCm*m.rowsPerCm))};
     }
 
-    function openJumperConstructionDiagram(m) {
+    let openModals = 0;
+
+function openJumperConstructionDiagram(m) {
   const modal = document.getElementById('construction-modal');
   const host = document.getElementById('construction-modal-content');
   if (!modal || !host || !m) return;
@@ -4439,6 +4441,7 @@ const imgHtml = safePhoto
     </div>
   `;
 
+  if (modal.classList.contains('hidden')) openModals++;
   modal.classList.remove('hidden');
   document.body.style.overflow = 'hidden';
   const title = document.getElementById('construction-modal-title');
@@ -4464,8 +4467,9 @@ const imgHtml = safePhoto
     function closeConstructionModal() {
       const modal = document.getElementById('construction-modal');
       if (!modal) return;
+      if (!modal.classList.contains('hidden')) openModals = Math.max(0, openModals - 1);
       modal.classList.add('hidden');
-      document.body.style.overflow = '';
+      if (openModals === 0) document.body.style.overflow = '';
     }
 
     document.addEventListener('keydown', event => {
@@ -5003,11 +5007,11 @@ const imgHtml = safePhoto
       const modal=document.getElementById('flat-sketch-modal'),host=document.getElementById('flat-sketch-modal-content');
       if(!modal||!host)return;
       host.innerHTML=buildFlatSketchSVG(window._lastSetInCalc||{},true);
-      modal.classList.remove('hidden');document.body.style.overflow='hidden';modal.querySelector('button')?.focus();
+      if(modal.classList.contains('hidden'))openModals++;modal.classList.remove('hidden');document.body.style.overflow='hidden';modal.querySelector('button')?.focus();
     }
     function closeFlatSketchModal() {
       const modal=document.getElementById('flat-sketch-modal');if(!modal)return;
-      modal.classList.add('hidden');document.body.style.overflow='';
+      if(!modal.classList.contains('hidden'))openModals=Math.max(0,openModals-1);modal.classList.add('hidden');if(openModals===0)document.body.style.overflow='';
     }
     document.addEventListener('keydown',e=>{const modal=document.getElementById('flat-sketch-modal');if(modal&&!modal.classList.contains('hidden')&&e.key==='Escape')closeFlatSketchModal();});
 
