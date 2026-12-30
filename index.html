@@ -1621,6 +1621,21 @@ function escapeHtml(value) {
     // Не доверяем сохранённому в браузере признаку PRO: доступ подтверждается сервером.
     appState.subscription.tier = 'free'; appState.subscription.planName = 'Базовый (Free)';
 
+    const CHART_STORAGE_KEY='polnaya_baza_chart_project_v1';
+    function restoreChartSnapshot(raw){
+      const d=JSON.parse(raw);if(!d||!Array.isArray(d.layers)||!d.layers.length)throw new Error('Некорректная схема');
+      chartCols=Math.max(6,Math.min(80,Number(d.cols)||24));chartRows=Math.max(6,Math.min(80,Number(d.rows)||20));
+      chartLayers=d.layers.slice(0,20).map((l,i)=>({id:/^[a-z0-9-]{1,40}$/i.test(String(l.id))?String(l.id):'layer-'+i,name:String(l.name||'Слой '+(i+1)).slice(0,40),visible:l.visible!==false,
+        grid:Array.from({length:chartRows},(_,r)=>Array.from({length:chartCols},(_,c)=>{const v=l.grid?.[r]?.[c]||{};return{color:typeof v.color==='string'&&/^#[0-9a-f]{6}$/i.test(v.color)?v.color:null,sym:typeof v.sym==='string'&&STITCH_META[v.sym]?v.sym:null};})),
+        cables:Array.isArray(l.cables)?l.cables.filter(v=>Number.isInteger(v.row)&&v.row>=0&&v.row<chartRows&&Number.isInteger(v.col)&&v.col>=0&&Number.isInteger(v.span)&&[2,4,6,8].includes(v.span)&&v.col+v.span<=chartCols&&['left','right'].includes(v.dir)):[]}));
+      activeChartLayerId=chartLayers.some(v=>v.id===d.active)?d.active:chartLayers[0].id;
+      const a=chartLayers.find(v=>v.id===activeChartLayerId);chartGrid=a.grid;chartCableStrokes=a.cables;
+      chartMode=['jacquard','filet','lace_cables'].includes(d.mode)?d.mode:'jacquard';
+      currentChartColor=/^#[0-9a-f]{6}$/i.test(d.color||'')?d.color:'#22362D';
+      document.getElementById('chart-cols').value=chartCols;document.getElementById('chart-rows').value=chartRows;
+      renderChartLayerControls();renderChartCanvas();
+    }
+
    function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -2989,23 +3004,11 @@ function escapeHtml(value) {
     let chartTool='brush', chartShapeStart=null, chartShapeEnd=null;
     let chartLayers=[{id:'layer-1',name:'Основной',visible:true,grid:chartGrid,cables:chartCableStrokes}];
     let activeChartLayerId='layer-1', chartUndoStack=[], chartRedoStack=[];
-    const CHART_STORAGE_KEY='polnaya_baza_chart_project_v1', CHART_HISTORY_LIMIT=60;
+    const CHART_HISTORY_LIMIT=60;
     function syncActiveChartLayer(){const x=chartLayers.find(v=>v.id===activeChartLayerId);if(x){x.grid=chartGrid;x.cables=chartCableStrokes;}}
     function chartSnapshot(){syncActiveChartLayer();return JSON.stringify({cols:chartCols,rows:chartRows,mode:chartMode,color:currentChartColor,active:activeChartLayerId,layers:chartLayers});}
     function pushChartHistory(){const x=chartSnapshot();if(chartUndoStack.at(-1)!==x)chartUndoStack.push(x);if(chartUndoStack.length>CHART_HISTORY_LIMIT)chartUndoStack.shift();chartRedoStack=[];}
-    function restoreChartSnapshot(raw){
-      const d=JSON.parse(raw);if(!d||!Array.isArray(d.layers)||!d.layers.length)throw new Error('Некорректная схема');
-      chartCols=Math.max(6,Math.min(80,Number(d.cols)||24));chartRows=Math.max(6,Math.min(80,Number(d.rows)||20));
-      chartLayers=d.layers.slice(0,20).map((l,i)=>({id:/^[a-z0-9-]{1,40}$/i.test(String(l.id))?String(l.id):'layer-'+i,name:String(l.name||'Слой '+(i+1)).slice(0,40),visible:l.visible!==false,
-        grid:Array.from({length:chartRows},(_,r)=>Array.from({length:chartCols},(_,c)=>{const v=l.grid?.[r]?.[c]||{};return{color:typeof v.color==='string'&&/^#[0-9a-f]{6}$/i.test(v.color)?v.color:null,sym:typeof v.sym==='string'&&STITCH_META[v.sym]?v.sym:null};})),
-        cables:Array.isArray(l.cables)?l.cables.filter(v=>Number.isInteger(v.row)&&v.row>=0&&v.row<chartRows&&Number.isInteger(v.col)&&v.col>=0&&Number.isInteger(v.span)&&[2,4,6,8].includes(v.span)&&v.col+v.span<=chartCols&&['left','right'].includes(v.dir)):[]}));
-      activeChartLayerId=chartLayers.some(v=>v.id===d.active)?d.active:chartLayers[0].id;
-      const a=chartLayers.find(v=>v.id===activeChartLayerId);chartGrid=a.grid;chartCableStrokes=a.cables;
-      chartMode=['jacquard','filet','lace_cables'].includes(d.mode)?d.mode:'jacquard';
-      currentChartColor=/^#[0-9a-f]{6}$/i.test(d.color||'')?d.color:'#22362D';
-      document.getElementById('chart-cols').value=chartCols;document.getElementById('chart-rows').value=chartRows;
-      renderChartLayerControls();renderChartCanvas();
-    }
+
     function undoChart(){if(!chartUndoStack.length)return showToast('Нет действий для отмены.');chartRedoStack.push(chartSnapshot());restoreChartSnapshot(chartUndoStack.pop());saveChartProject(false);}
     function redoChart(){if(!chartRedoStack.length)return showToast('Нет действий для повтора.');chartUndoStack.push(chartSnapshot());restoreChartSnapshot(chartRedoStack.pop());saveChartProject(false);}
     function selectChartTool(t){chartTool=t;document.querySelectorAll('[id^="chart-tool-"]').forEach(b=>{const on=b.id==='chart-tool-'+t;b.classList.toggle('bg-forest-800',on);b.classList.toggle('text-white',on);b.classList.toggle('bg-cream-200',!on);});}
