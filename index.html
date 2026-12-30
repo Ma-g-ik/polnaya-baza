@@ -984,7 +984,7 @@
                   <button onclick="selectChartTool('rect')" id="chart-tool-rect" class="px-2.5 py-1.5 rounded-lg bg-cream-200 text-xs">Прямоугольник</button>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <b class="text-xs">Слои:</b><select id="chart-layer-select" onchange="switchChartLayer(this.value)" class="text-xs rounded-lg border border-cream-300 px-2 py-1"></select>
+                  <b class="text-xs">Слои:</b><select id="chart-layer-select" aria-label="Активный слой" onchange="switchChartLayer(this.value)" class="text-xs rounded-lg border border-cream-300 px-2 py-1"></select>
                   <button onclick="addChartLayer()" class="px-2 py-1 rounded-lg bg-cream-200 text-xs">+ Слой</button>
                   <button onclick="renameChartLayer()" class="px-2 py-1 rounded-lg bg-cream-200 text-xs">Имя</button>
                   <button onclick="toggleChartLayerVisibility()" class="px-2 py-1 rounded-lg bg-cream-200 text-xs">Видимость</button>
