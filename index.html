@@ -2737,6 +2737,7 @@ function escapeHtml(value) {
         selectStitchTool('yo');
       } else if (mode !== 'lace_cables') {
         selectStitchTool('color');
+        selectChartTool('brush');
       }
       renderChartCanvas();
       saveChartProject(false);
@@ -2744,6 +2745,8 @@ function escapeHtml(value) {
 
     function selectChartColor(hex) {
       currentChartColor = hex;
+      // Выбор цвета всегда возвращает рисование к кисти, а не оставляет ластик/заливку.
+      selectChartTool('brush');
       if (chartMode === 'jacquard') {
         selectStitchTool('color');
       }
