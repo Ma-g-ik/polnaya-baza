@@ -3291,6 +3291,7 @@ function escapeHtml(value) {
 
     function transferConvertedToEditor() {
       if (!convertedMatrix || !convertedMatrix.length) return;
+      pushChartHistory();
       chartRows = convertedMatrix.length;
       chartCols = convertedMatrix[0].length;
       document.getElementById('chart-rows').value = chartRows;
@@ -3298,7 +3299,9 @@ function escapeHtml(value) {
 
       chartGrid = convertedMatrix.map(row => row.map(hex => createEmptyCell(hex, null)));
       chartCableStrokes = [];
+      syncActiveChartLayer();
       renderChartCanvas();
+      saveChartProject(false);
       showToast('Схема из картинки перенесена в редактор!', 'success');
     }
 
@@ -4913,7 +4916,7 @@ function openJumperConstructionDiagram(m) {
     }
 
     function renderSetInPatternsSVG(c, stage=0) {
-      const f=v=>Number(v).toFixed(1).replace('.',','),bodyW=Math.max(110,Math.min(190,c.halfBustCm*3.1)),bodyX=38,bodyY=75,bodyH=225;
+      const f=v=>Number(v).toFixed(1).replace('.',','),bodyW=Math.max(110,Math.min(190,c.halfBustCm*3.1)),bodyX=38,bodyY=75,bodyH=Math.max(105,Math.min(220,(Number(c.bodyLenCm)>0?Number(c.bodyLenCm):52)*2.1));
       const neckW=Math.max(28,Math.min(65,c.neckWidthCm*2.2)),depth=Math.max(38,Math.min(82,c.armholeDepthCm*3)),drop=Math.max(10,Math.min(23,c.shoulderSlopeCm*5));
       const path='M '+bodyX+' '+(bodyY+bodyH)+' L '+bodyX+' '+(bodyY+depth)+' C '+bodyX+' '+(bodyY+depth*.45)+', '+(bodyX+12)+' '+(bodyY+drop+20)+', '+(bodyX+36)+' '+(bodyY+drop+10)+' L '+(bodyX+(bodyW-neckW)/2-10)+' '+(bodyY+drop)+' Q '+(bodyX+bodyW/2)+' '+(bodyY+drop+neckW*.25)+' '+(bodyX+(bodyW+neckW)/2+10)+' '+(bodyY+drop)+' L '+(bodyX+bodyW-36)+' '+(bodyY+drop+10)+' C '+(bodyX+bodyW-12)+' '+(bodyY+drop+20)+', '+(bodyX+bodyW)+' '+(bodyY+depth*.45)+', '+(bodyX+bodyW)+' '+(bodyY+depth)+' L '+(bodyX+bodyW)+' '+(bodyY+bodyH)+' Z';
       const turns=c.shoulderTurnRows.map((r,i)=>'<circle cx="'+(bodyX+bodyW*.62+i*5)+'" cy="'+(bodyY+drop-i*2)+'" r="3.5" fill="#E0A458"/>').join('');
@@ -4982,7 +4985,7 @@ function openJumperConstructionDiagram(m) {
       const W=forModal?1200:960,H=forModal?760:600,cxL=250,cxR=690,top=82;
       const cm=(v,fallback)=>Number.isFinite(Number(v))&&Number(v)>0?Number(v):fallback;
       const bodyW=Math.max(150,Math.min(290,cm(c.halfBustCm,51)*4.3));
-      const bodyH=Math.max(105,Math.min(220,c.bodyLenCm*2.1));
+      const bodyH=Math.max(105,Math.min(220,cm(c.bodyLenCm,52)*2.1));
       const bot=top+bodyH,left=cxL-bodyW/2,right=cxL+bodyW/2;
       const depth=Math.max(90,Math.min(bodyH*.48,cm(c.armholeDepthCm,20)*6.75));
       const shW=Math.max(42,Math.min(bodyW*.42,cm(c.shoulderCm,12)*5.8));
