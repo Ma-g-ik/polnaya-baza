@@ -616,7 +616,7 @@
                   <span class="text-xs font-bold text-forest-900">Внешний вид и основные размеры</span>
                   <span id="jmp-model-badge-standard" class="px-2.5 py-0.5 rounded-full bg-forest-800 text-cream-50 text-[11px] font-semibold">Реглан • Свободный</span>
                 </div>
-                <svg id="jumper-blueprint-svg" viewBox="0 0 460 350" class="w-full max-w-lg h-auto cursor-pointer" onclick="openConstructionModal()"></svg>
+                <svg id="jumper-blueprint-svg" viewBox="0 0 460 350" role="img" aria-label="Эскиз внешнего вида джемпера" class="w-full max-w-lg h-auto cursor-pointer" onclick="openConstructionModal()"></svg>
                 <p class="text-[11px] text-forest-700 mt-2 text-center">Это эскиз фасона, а не выкройка в масштабе. Точные числа и порядок вязания — в инструкции ниже.</p>
               </div>
 
@@ -4600,7 +4600,7 @@ function openJumperConstructionDiagram(m) {
     }
     
     function svgWrap(prefix, w, h, body, label) {
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${label}" style="max-width:100%;height:auto;font-family:Inter,sans-serif">
+      return `<svg id="jumper-flat-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Технический чертёж джемпера: ${label}" style="max-width:100%;height:auto;font-family:Inter,sans-serif">
         ${svgDefs(prefix)}
         <rect width="${w}" height="${h}" fill="#FDFBF7"/>
         <rect width="${w}" height="${h}" fill="url(#${prefix}-grid)" opacity="0.5"/>
