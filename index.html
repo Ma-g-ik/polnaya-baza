@@ -2806,13 +2806,18 @@ function escapeHtml(value) {
         openSubscriptionModal('plans');
         return;
       }
+      pushChartHistory();
       if (chartCols < 18 || chartRows < 16) {
         chartCols = 20;
         chartRows = 16;
         document.getElementById('chart-cols').value = 20;
         document.getElementById('chart-rows').value = 16;
       }
-      clearChartGrid();
+      chartGrid = Array.from({ length: chartRows }, () =>
+        Array.from({ length: chartCols }, () => createEmptyCell('#FFFFFF', null))
+      );
+      chartCableStrokes = [];
+      syncActiveChartLayer();
 
       for (let r = 0; r < chartRows; r++) {
         // Ажурная дорожка слева (колонки 2..4)
