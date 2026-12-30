@@ -2253,6 +2253,7 @@ function escapeHtml(value) {
         if (voiceRecognition !== recognition) return;
         if (event.error === 'not-allowed' || event.error === 'service-not-allowed' || event.error === 'audio-capture') {
           isVoiceActive = false;
+          document.getElementById('voice-toggle-btn')?.setAttribute('aria-pressed', 'false');
           document.getElementById('voice-status-banner')?.classList.add('hidden');
           const dot = document.getElementById('voice-dot');
           const btnText = document.getElementById('voice-btn-text');
@@ -2285,6 +2286,7 @@ function escapeHtml(value) {
         showToast('Голосовое управление включено!', 'success');
       } catch (e) {
         isVoiceActive = false;
+        document.getElementById('voice-toggle-btn')?.setAttribute('aria-pressed', 'false');
         showToast('Не удалось запустить микрофон', 'error');
       }
     }
