@@ -268,7 +268,7 @@
             <h2 class="font-serif text-3xl sm:text-4xl font-bold text-forest-900">Мастерская</h2>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="toggleVoiceControl()" id="voice-toggle-btn" class="px-4 py-2.5 rounded-2xl bg-cream-50 border border-cream-300 hover:border-forest-700 text-forest-900 text-sm font-medium flex items-center gap-2 shadow-sm transition">
+            <button onclick="toggleVoiceControl()" id="voice-toggle-btn" aria-pressed="false" class="px-4 py-2.5 rounded-2xl bg-cream-50 border border-cream-300 hover:border-forest-700 text-forest-900 text-sm font-medium flex items-center gap-2 shadow-sm transition">
               <span id="voice-dot" class="w-2.5 h-2.5 rounded-full bg-gray-400"></span>
               <span id="voice-btn-text">Голосовое управление</span>
             </button>
@@ -407,7 +407,7 @@
               <div id="timer-display" class="font-mono text-4xl sm:text-5xl font-bold text-forest-900 text-center my-6 tracking-wider">00:00:00</div>
             </div>
             <div class="flex items-center gap-3">
-              <button id="timer-start-btn" onclick="toggleTimer()" class="flex-1 py-3 rounded-2xl bg-forest-800 hover:bg-forest-900 text-cream-50 font-semibold text-sm transition flex items-center justify-center gap-2">
+              <button id="timer-start-btn" aria-pressed="false" onclick="toggleTimer()" class="flex-1 py-3 rounded-2xl bg-forest-800 hover:bg-forest-900 text-cream-50 font-semibold text-sm transition flex items-center justify-center gap-2">
                 <span>▶</span> Старт таймера
               </button>
               <button onclick="resetTimer()" class="px-4 py-3 rounded-2xl bg-cream-200 hover:bg-cream-300 text-forest-900 font-medium text-sm transition">Сброс</button>
@@ -977,11 +977,11 @@
             <div class="bg-white/70 p-3 rounded-xl border border-cream-300 space-y-2">
                 <div class="flex flex-wrap items-center gap-2">
                   <b class="text-xs">Инструменты:</b>
-                  <button onclick="selectChartTool('brush')" id="chart-tool-brush" class="px-2.5 py-1.5 rounded-lg bg-forest-800 text-white text-xs">Кисть</button>
-                  <button onclick="selectChartTool('eraser')" id="chart-tool-eraser" class="px-2.5 py-1.5 rounded-lg bg-cream-200 text-xs">Ластик</button>
-                  <button onclick="selectChartTool('fill')" id="chart-tool-fill" class="px-2.5 py-1.5 rounded-lg bg-cream-200 text-xs">Заливка</button>
-                  <button onclick="selectChartTool('line')" id="chart-tool-line" class="px-2.5 py-1.5 rounded-lg bg-cream-200 text-xs">Линия</button>
-                  <button onclick="selectChartTool('rect')" id="chart-tool-rect" class="px-2.5 py-1.5 rounded-lg bg-cream-200 text-xs">Прямоугольник</button>
+                  <button onclick="selectChartTool('brush')" id="chart-tool-brush" aria-pressed="true" class="px-2.5 py-1.5 rounded-lg bg-forest-800 text-white text-xs">Кисть</button>
+                  <button onclick="selectChartTool('eraser')" id="chart-tool-eraser" aria-pressed="false" class="px-2.5 py-1.5 rounded-lg bg-cream-200 text-xs">Ластик</button>
+                  <button onclick="selectChartTool('fill')" id="chart-tool-fill" aria-pressed="false" class="px-2.5 py-1.5 rounded-lg bg-cream-200 text-xs">Заливка</button>
+                  <button onclick="selectChartTool('line')" id="chart-tool-line" aria-pressed="false" class="px-2.5 py-1.5 rounded-lg bg-cream-200 text-xs">Линия</button>
+                  <button onclick="selectChartTool('rect')" id="chart-tool-rect" aria-pressed="false" class="px-2.5 py-1.5 rounded-lg bg-cream-200 text-xs">Прямоугольник</button>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                   <b class="text-xs">Слои:</b><select id="chart-layer-select" aria-label="Активный слой" onchange="switchChartLayer(this.value)" class="text-xs rounded-lg border border-cream-300 px-2 py-1"></select>
@@ -2235,10 +2235,12 @@ function escapeHtml(value) {
         banner?.classList.add('hidden');
         if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-gray-400';
         if (btnText) btnText.textContent = 'Голосовое управление';
+        document.getElementById('voice-toggle-btn')?.setAttribute('aria-pressed', 'false');
         return;
       }
 
       const recognition = new SpeechRec();
+      document.getElementById('voice-toggle-btn')?.setAttribute('aria-pressed', 'true');
       voiceRecognition = recognition;
       recognition.lang = 'ru-RU';
       recognition.continuous = true;
@@ -2309,12 +2311,12 @@ function escapeHtml(value) {
         timerInterval = null;
         isTimerRunning = false;
         saveState();
-        if (btn) btn.innerHTML = '<span>▶</span> Продолжить таймер';
+        if (btn) { btn.innerHTML = '<span>▶</span> Продолжить таймер'; btn.setAttribute('aria-pressed', 'false'); }
         return;
       }
 
       isTimerRunning = true;
-      if (btn) btn.innerHTML = '<span>⏸</span> Пауза';
+      if (btn) { btn.innerHTML = '<span>⏸</span> Пауза'; btn.setAttribute('aria-pressed', 'true'); }
       timerInterval = setInterval(() => {
         appState.workshop.timerSeconds += 1;
         timerTickCount += 1;
@@ -3011,7 +3013,7 @@ function escapeHtml(value) {
 
     function undoChart(){if(!chartUndoStack.length)return showToast('Нет действий для отмены.');chartRedoStack.push(chartSnapshot());restoreChartSnapshot(chartUndoStack.pop());saveChartProject(false);}
     function redoChart(){if(!chartRedoStack.length)return showToast('Нет действий для повтора.');chartUndoStack.push(chartSnapshot());restoreChartSnapshot(chartRedoStack.pop());saveChartProject(false);}
-    function selectChartTool(t){chartTool=t;document.querySelectorAll('[id^="chart-tool-"]').forEach(b=>{const on=b.id==='chart-tool-'+t;b.classList.toggle('bg-forest-800',on);b.classList.toggle('text-white',on);b.classList.toggle('bg-cream-200',!on);});}
+    function selectChartTool(t){chartTool=t;document.querySelectorAll('[id^="chart-tool-"]').forEach(b=>{const on=b.id==='chart-tool-'+t;b.setAttribute('aria-pressed',String(on));b.classList.toggle('bg-forest-800',on);b.classList.toggle('text-white',on);b.classList.toggle('bg-cream-200',!on);});}
     function renderChartLayerControls(){const el=document.getElementById('chart-layer-select');if(!el)return;el.innerHTML=chartLayers.map(l=>'<option value="'+l.id+'">'+(l.visible?'● ':'○ ')+String(l.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</option>').join('');el.value=activeChartLayerId;const a=chartLayers.find(v=>v.id===activeChartLayerId);const st=document.getElementById('chart-layer-status');if(st)st.textContent=(a?.visible?'Виден':'Скрыт')+' · '+chartLayers.length+' сл.';}
     function switchChartLayer(id){syncActiveChartLayer();const a=chartLayers.find(v=>v.id===id);if(!a)return;activeChartLayerId=id;chartGrid=a.grid;chartCableStrokes=a.cables;renderChartLayerControls();renderChartCanvas();}
     function addChartLayer(){syncActiveChartLayer();pushChartHistory();const id='layer-'+Date.now();const a={id,name:'Слой '+(chartLayers.length+1),visible:true,grid:Array.from({length:chartRows},()=>Array.from({length:chartCols},()=>createEmptyCell(null,null))),cables:[]};chartLayers.push(a);activeChartLayerId=id;chartGrid=a.grid;chartCableStrokes=a.cables;renderChartLayerControls();renderChartCanvas();saveChartProject(false);}
