@@ -2996,7 +2996,7 @@ function escapeHtml(value) {
     function restoreChartSnapshot(raw){
       const d=JSON.parse(raw);if(!d||!Array.isArray(d.layers)||!d.layers.length)throw new Error('Некорректная схема');
       chartCols=Math.max(6,Math.min(80,Number(d.cols)||24));chartRows=Math.max(6,Math.min(80,Number(d.rows)||20));
-      chartLayers=d.layers.slice(0,20).map((l,i)=>({id:String(l.id||'layer-'+i),name:String(l.name||'Слой '+(i+1)).slice(0,40),visible:l.visible!==false,
+      chartLayers=d.layers.slice(0,20).map((l,i)=>({id:/^[a-z0-9-]{1,40}$/i.test(String(l.id))?String(l.id):'layer-'+i,name:String(l.name||'Слой '+(i+1)).slice(0,40),visible:l.visible!==false,
         grid:Array.from({length:chartRows},(_,r)=>Array.from({length:chartCols},(_,c)=>{const v=l.grid?.[r]?.[c]||{};return{color:typeof v.color==='string'&&/^#[0-9a-f]{6}$/i.test(v.color)?v.color:null,sym:typeof v.sym==='string'&&STITCH_META[v.sym]?v.sym:null};})),
         cables:Array.isArray(l.cables)?l.cables.filter(v=>Number.isInteger(v.row)&&v.row>=0&&v.row<chartRows&&Number.isInteger(v.col)&&v.col>=0&&Number.isInteger(v.span)&&[2,4,6,8].includes(v.span)&&v.col+v.span<=chartCols&&['left','right'].includes(v.dir)):[]}));
       activeChartLayerId=chartLayers.some(v=>v.id===d.active)?d.active:chartLayers[0].id;
