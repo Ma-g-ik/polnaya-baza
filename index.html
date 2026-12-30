@@ -89,10 +89,10 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row font-sans selection:bg-terracotta-500 selection:text-white"> 
-  <div id="flat-sketch-modal" class="hidden fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm p-2 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="flat-sketch-title" onclick="if(event.target===this) closeFlatSketchModal()">
+  <div id="flat-sketch-modal" aria-describedby="flat-sketch-description" class="hidden fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm p-2 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="flat-sketch-title" onclick="if(event.target===this) closeFlatSketchModal()">
     <div class="w-full h-full max-w-6xl mx-auto bg-cream-50 rounded-2xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
       <div class="flex items-start justify-between gap-3 p-4 sm:px-6 border-b border-cream-300">
-        <div class="min-w-0"><span class="text-xs font-bold uppercase tracking-wider text-terracotta-600">Технический чертёж</span><h3 id="flat-sketch-title" class="font-serif text-lg sm:text-2xl font-bold text-forest-900">Втачной рукав</h3><p class="text-xs text-forest-700">Пройма, окат, плечевой скос, горловина</p></div>
+        <div class="min-w-0"><span class="text-xs font-bold uppercase tracking-wider text-terracotta-600">Технический чертёж</span><h3 id="flat-sketch-title" class="font-serif text-lg sm:text-2xl font-bold text-forest-900">Втачной рукав</h3><p id="flat-sketch-description" class="text-xs text-forest-700">Пройма, окат, плечевой скос, горловина</p></div>
         <button type="button" onclick="closeFlatSketchModal()" class="shrink-0 rounded-xl px-4 py-2 bg-forest-800 text-white text-sm font-semibold hover:bg-forest-900" aria-label="Закрыть чертёж">✕ Закрыть</button>
       </div>
       <div id="flat-sketch-modal-content" class="flex-1 overflow-auto p-3 sm:p-6"></div>
@@ -639,7 +639,7 @@
           </div>
 
           <!-- МОДАЛЬНОЕ ОКНО: ПОДРОБНАЯ СХЕМА КОНСТРУКЦИИ -->
-          <div id="construction-modal" class="hidden fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm p-2 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="construction-modal-title" onclick="if(event.target===this) closeConstructionModal()">
+          <div id="construction-modal" aria-describedby="construction-modal-subtitle" class="hidden fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm p-2 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="construction-modal-title" onclick="if(event.target===this) closeConstructionModal()">
             <div class="w-full h-full max-w-6xl mx-auto bg-cream-50 rounded-2xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
               <div class="flex items-start justify-between gap-3 p-4 sm:px-6 border-b border-cream-300 bg-cream-50">
                 <div class="min-w-0">
