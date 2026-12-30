@@ -638,20 +638,7 @@
             </div>
           </div>
 
-          <!-- МОДАЛЬНОЕ ОКНО: ПОДРОБНАЯ СХЕМА КОНСТРУКЦИИ -->
-          <div id="construction-modal" aria-describedby="construction-modal-subtitle" class="hidden fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm p-2 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="construction-modal-title" onclick="if(event.target===this) closeConstructionModal()">
-            <div class="w-full h-full max-w-6xl mx-auto bg-cream-50 rounded-2xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
-              <div class="flex items-start justify-between gap-3 p-4 sm:px-6 border-b border-cream-300 bg-cream-50">
-                <div class="min-w-0">
-                  <span class="text-xs font-bold uppercase tracking-wider text-terracotta-600" id="construction-modal-eyebrow">Техническая схема</span>
-                  <h3 id="construction-modal-title" class="font-serif text-lg sm:text-2xl font-bold text-forest-900 truncate">Схема конструкции</h3>
-                  <p id="construction-modal-subtitle" class="text-xs text-forest-700">Расчёт по вашим меркам и плотности</p>
-                </div>
-                <button type="button" onclick="closeConstructionModal()" class="shrink-0 rounded-xl px-4 py-2 bg-forest-800 text-white text-sm font-semibold hover:bg-forest-900 transition" aria-label="Закрыть схему">✕ Закрыть</button>
-              </div>
-              <div id="construction-modal-content" class="flex-1 overflow-auto p-3 sm:p-6"></div>
-            </div>
-          </div>
+          
 
           <!-- Подробная пошаговая инструкция-описание вязания модели с учетом ростка -->
           <div class="bg-cream-100 rounded-3xl p-5 sm:p-6 border border-cream-300 space-y-3">
@@ -5096,5 +5083,21 @@ function openJumperConstructionDiagram(m) {
       }
     });
   </script>
+
+
+  <!-- МОДАЛЬНОЕ ОКНО: ПОДРОБНАЯ СХЕМА КОНСТРУКЦИИ -->
+          <div id="construction-modal" aria-describedby="construction-modal-subtitle" class="hidden fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm p-2 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="construction-modal-title" onclick="if(event.target===this) closeConstructionModal()">
+            <div class="w-full h-full max-w-6xl mx-auto bg-cream-50 rounded-2xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+              <div class="flex items-start justify-between gap-3 p-4 sm:px-6 border-b border-cream-300 bg-cream-50">
+                <div class="min-w-0">
+                  <span class="text-xs font-bold uppercase tracking-wider text-terracotta-600" id="construction-modal-eyebrow">Техническая схема</span>
+                  <h3 id="construction-modal-title" class="font-serif text-lg sm:text-2xl font-bold text-forest-900 truncate">Схема конструкции</h3>
+                  <p id="construction-modal-subtitle" class="text-xs text-forest-700">Расчёт по вашим меркам и плотности</p>
+                </div>
+                <button type="button" onclick="closeConstructionModal()" class="shrink-0 rounded-xl px-4 py-2 bg-forest-800 text-white text-sm font-semibold hover:bg-forest-900 transition" aria-label="Закрыть схему">✕ Закрыть</button>
+              </div>
+              <div id="construction-modal-content" class="flex-1 overflow-auto p-3 sm:p-6"></div>
+            </div>
+          </div>
 </body>
 </html>
